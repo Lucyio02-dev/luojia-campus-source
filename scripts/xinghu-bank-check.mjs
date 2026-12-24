@@ -23,7 +23,7 @@ Object.assign(tin,{sample,tiles,overview,decimated});
 const width=h.maxX-h.minX+1,grid=(x,z)=>Math.round(z-h.minZ)*width+Math.round(x-h.minX);
 const nav={at:(x,z)=>cost[grid(x,z)]||0,grid,cost,width};
 const world={tin,ground:sample,atlas,fields:h.fields,nav,visualUpdates:[]};
-const decodedCost=cost.slice(),blocked=cost.filter((v,i)=>source[i]!==v).length;
+const decodedCost=cost.slice(),blocked=cost.filter((v,i)=>source[i]!==v&&Math.floor(i/width)+h.minZ>0).length;
 initNavigation(world);
 const graph=buildNav(world);
 assert.equal(shore.length,69);assert.equal(xinghu.count,519);assert.equal(blocked,39);
@@ -47,7 +47,7 @@ for(let j=xinghu.start;j<xinghu.start+xinghu.count;j+=3){
 const original=relief(inflate(read('public/survey/relief.bin')));
 let maxSlope=0,changed=0;
 for(const {tile,name,start,count} of tin.groups){
-  if(tile!==xinghu.tile&&name==='lake')for(let j=start;j<start+count;j++){
+  if(tile!==xinghu.tile&&!tin.luoying.tiles.includes(tile)&&name==='lake')for(let j=start;j<start+count;j++){
     const y=idx[j]*3+1;assert.equal(p[y],original.p[y]);
   }
   if(tile!==xinghu.tile||name==='lake')continue;

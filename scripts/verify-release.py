@@ -27,6 +27,8 @@ SPRING_INPUTS = {'tools/cherry.py', 'tools/ying-bracket.py', 'src/campus/ying-br
                  'src/campus/avenue-floor.js', 'scripts/avenue-floor-check.mjs', 'scripts/spring-checks.mjs',
                  'scripts/ying-views.mjs', 'scripts/cherry-check.mjs', 'scripts/ying-garden-check.mjs',
                  'research/ying/spring-methods.md'} | {'public/' + name for name in SPRING_MAPS}
+LUOYING_INPUTS = {'src/campus/luoying.js', 'src/luoying-sites.js', 'public/survey/luoying.bin',
+                  'scripts/luoying-export.mjs', 'scripts/luoying-check.mjs', 'tools/luoying.py', 'tests/luoying.mjs'}
 WORKERS = {'src/terrain.worker.js', 'src/city.worker.js', 'src/landmark-worker.js', 'src/turf.worker.js'}
 IMPORT = re.compile(r'''\b(?:from\s*|import\s*\(?\s*)["'](\.[^"']+)["']''')
 
@@ -120,6 +122,8 @@ def source_inputs(z, names):
         'scripts/package.py', 'scripts/verify-release.py', 'scripts/build.mjs', 'tools/requirements.txt',
         'research/admin/inscription.json', 'research/admin/REFERENCES.md', 'research/info/README.md',
         'research/ying/sources.md', 'research/ying/landmarks.md', 'tests/canopy.html'}
+    if LUOYING_INPUTS & names:
+        required.update(LUOYING_INPUTS)
     if SPRING_INPUTS & names:
         required.update(SITE_RESEARCH | SPRING_INPUTS | {'tests/detail.mjs', 'tests/canopy.mjs',
                          'scripts/ying-check.mjs', 'scripts/xinghu-bank-check.mjs', 'scripts/guiyuan-check.mjs'})
@@ -329,6 +333,8 @@ def verify(directory):
         spring = bool(SPRING_INPUTS & source.keys())
         docs = DOCS | SITE_RESEARCH if spring else DOCS
         original, lite, variants = resources(places, spring)
+        if LUOYING_INPUTS & source.keys():
+            original.add('survey/luoying.bin')
         same({n for n in source if n.startswith('public/')}, {'public/' + n for n in original | lite}, 'Source resources')
         entry = website(web, set(site))
         reports = verify_reports(web, site, source, delivery[OFFLINE])

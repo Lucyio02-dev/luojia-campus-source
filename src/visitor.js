@@ -3,6 +3,7 @@ import * as T from 'three';
 import {v} from './core.js';
 import {LIMITS} from './geo.js';
 import {views,byKey} from './views.js';
+import {lakeView} from './luoying-sites.js';
 import {buildNav} from './path.js';
 export {views,byKey};
 const {max,min,abs,sin,cos,hypot,exp,atan2,PI}=Math;
@@ -68,8 +69,10 @@ export function visitor(camera,canvas,world,events){
   function label(i,force=false){
     if(i!==active||force){active=i;events.locate(i,flying)}
   }
+  const query=new URLSearchParams(location.search);
+  let lakeEntry=query.get('view')==='museum'&&query.get('look')==='lake';
   function pose(i,walk=false){
-    const a=views[i],loc=walk?a.walk:a.at;
+    const a=lakeEntry&&i===byKey.museum?lakeView:views[i],loc=walk?a.walk:a.at;
     flying=!walk&&a.air;
     if(flying){p.fromArray(loc);agl=p.y-H(p.x,p.z)}
     else{
@@ -80,7 +83,7 @@ export function visitor(camera,canvas,world,events){
       }
       p.set(x,H(x,z)+EYE,z)
     }
-    label(i,true);orientToward(a.aim,walk?55:a.fov);events.move?.(true)
+    label(i,true);orientToward(walk&&a.walkAim?a.walkAim:a.aim,walk?55:a.fov);events.move?.(true)
   }
   function stopWay(){
     if(way){way=null;events.route(null)}
@@ -97,6 +100,7 @@ export function visitor(camera,canvas,world,events){
   }
   function visit(i,walk=false){
     if(!views[i])return;
+    lakeEntry=false;
     stopTour();stopWay();resetInput();savedGround=null;moved=false;
     pose(i,walk);events.move?.(true)
   }
@@ -329,8 +333,9 @@ export function visitor(camera,canvas,world,events){
     if(navTime<=0){events.move?.(false);if(way)events.route(way);navTime=.122}
     zoom=mix(zoom,targetFov,1-exp(-dt*12));updateCamera()
   }
-  const initial=byKey[new URLSearchParams(location.search).get('view')]??0;
-  visit(initial);
+  const initial=byKey[query.get('view')]??0;
+  if(lakeEntry)pose(initial,query.get('walk')==='1');
+  else visit(initial);
   return {visit,step,stopTour,toggleTour,resetInput,teleport,walkTo,stopWay,takeFlight,nav,pose,
     follow,get touring(){return tour},get index(){return active},get aerial(){return flying},get yaw(){return yaw},
     get pitch(){return pitch},get route(){return way},get duration(){return duration},
@@ -338,7 +343,7 @@ export function visitor(camera,canvas,world,events){
     toggleRoute(){if(way){way.paused=!way.paused;events.route(way)}},
     cycleRate(){if(way){way.rate=way.rate===1?2:way.rate===2?4:1;if(!way.trail?.lap)speedRate=way.rate;events.route(way)}},
     raise(k){if(flying){agl=clamp(agl+k,5.7,358);moved=true}},
-    resize(){if(!moved&&!tour)pose(active)},
+    resize(){if(!moved&&!tour)pose(active,lakeEntry&&!flying)},
     focusNorth(){interrupt();yaw=0;pitch=flying?-.69:.062;updateCamera()}
   }
 }

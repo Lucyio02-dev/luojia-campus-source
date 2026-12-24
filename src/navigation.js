@@ -1,6 +1,7 @@
 import {pavilionFootings,PAVILION,terrace} from './campus/xinghu-park.js';
 import {TEACHING,schoolBlocks,teachingDeck} from './campus/teaching.js';
 import {registerBridges} from './campus/crossings.js';
+import {willows} from './luoying-sites.js';
 import {registerBikes} from './streets.js';
 import {registerSports} from './sports.js';
 import {GATE,LIMITS,uvToWorld} from './geo.js';
@@ -118,6 +119,7 @@ export function initNavigation(world,structures=landmarkList()){
   world.pathBarriers=[[ADMIN,[-16.48,15.5,19.47,31.8]]];
   world.structures=structures;
   // Keep registration order stable when overlapping surfaces compete.
+  world.place({x:445,z:-545,yaw:0},willows.map(([x,z])=>[x-445-.39,x-445+.39,z+545-.39,z+545+.39]),null,60);
   registerSports(world);
   registerBikes(world);
   registerBridges(world);

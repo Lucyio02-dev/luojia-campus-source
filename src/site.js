@@ -3,6 +3,7 @@ import {xinghuBank} from './campus/xinghu-bank.js';
 import {xinghuGarden} from './campus/xinghu-garden.js';
 import {yingGarden} from './campus/ying-garden.js';
 import {installXinghuWater} from './campus/xinghu-water.js';
+import {installLuoying} from './campus/luoying.js';
 import {gallery} from './campus/xinghu-park.js';
 import {edging} from './campus/edging.js';
 import {parking} from './campus/parking.js';
@@ -15,6 +16,7 @@ import {sports} from './sports.js';
 import {stoneGrain} from './core.js';
 import {plantCampus,prepareTrees} from './forest.js';
 import {addGround,groundMaterials} from './geo.js';
+import {lakeView} from './luoying-sites.js';
 import {byKey,views} from './views.js';
 import {trails} from './trails.js';
 import {lite} from './quality.js';
@@ -27,7 +29,8 @@ export {YING,ADMIN,INFO,STAND,GYM} from './navigation.js';
 // foot position and overrides this prediction before any scene is shown.
 export async function makeSite(scene,assets,time,geography,sky,progress,{camera,pipe,renderer,skyline,attach,city,turf}){
   const query=new URLSearchParams(location.search),trail=trails.find(t=>t.id===query.get('trail'));
-  const entry=views[byKey[trail?.via[0]??query.get('view')]??0];
+  const entryKey=trail?.via[0]??query.get('view');
+  const entry=entryKey==='museum'&&query.get('look')==='lake'?lakeView:views[byKey[entryKey]??0];
   const guess=camera.clone(),[x,h,z]=entry.at;
   guess.position.set(x,entry.air?h:entry.aim[1]-4,entry.air?z:h);
   guess.lookAt(...entry.aim);guess.fov=entry.fov;
@@ -53,6 +56,7 @@ export async function makeSite(scene,assets,time,geography,sky,progress,{camera,
   const ground=addGround(scene,world,assets,sky,time,shaderStore),terrain=ground.userData.stream;
   stream.bindTerrain(terrain);
   installXinghuWater(terrain.xinghu,world,sky,time);
+  installLuoying(terrain.luoying,world,sky,time,opts.grain,renderer);
   const batch=(name,make)=>{
     const group=new T.Group();group.name=name;scene.add(group);make(group);
     warming.push(pipe.prewarm(group));

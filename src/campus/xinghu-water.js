@@ -1,5 +1,4 @@
 import * as T from 'three';
-import {WATER} from '../xinghu-level.js';
 import {constrained,lite} from '../quality.js';
 import {lcg} from '../core.js';
 import {loadXinghu} from './xinghu-asset.js';
@@ -8,7 +7,7 @@ import {PAVILION} from './xinghu-park.js';
 // A single linear texture encodes distance from the surveyed quay (R),
 // exposure below decks (G), and clearance from stone piers (B). Distance
 // from shore approximates optical depth in the absence of bathymetry.
-function shelter(world,box){
+function shelter(world,box,beds){
   const w=constrained?384:512,h=Math.round(w*(box.max.z-box.min.z)/(box.max.x-box.min.x));
   const dx=(box.max.x-box.min.x)/w,dz=(box.max.z-box.min.z)/h;
   const data=new Uint8Array(4*w*h).fill(255);
@@ -27,20 +26,25 @@ function shelter(world,box){
       data[id]=Math.min(data[id],Math.round(255*Math.max(0,d)/falloff));
     }
   }
-  const {shore}=world.tin,{x,z,yaw}=PAVILION;
+  const {shore}=beds?world.tin.luoying:world.tin.xinghu;
   for(const [i,[a,b]] of shore.entries()){
     const [u,v]=shore[(i+1)%shore.length];stamp(0,a,b,u,v,0,6.5);
   }
-  stamp(1,x,z,x,z,2.12,2.15);
-  for(let i=0;i<6;i++){
-    const angle=yaw+(i+.5)*Math.PI/3,u=x+2.52*Math.sin(angle),v=z+2.52*Math.cos(angle);
-    stamp(2,u,v,u,v,.23,.8);
-  }
-  for(const deck of world.bridgeDecks)if(deck.walk){
-    for(const r of deck.runs)stamp(1,r.x0,r.z0,r.x0+r.dx,r.z0+r.dz,deck.w*.25,1.9);
-    for(const {centre,tangent,door} of deck.walk.corners)if(!door)for(const side of [-.675,.675]){
-      const u=x+centre.x+side*tangent.z,v=z+centre.z-side*tangent.x;
-      stamp(2,u,v,u,v,.18,.8);
+  if(beds){
+    for(const [x,z,r] of beds)stamp(3,x,z,x,z,r*.54,r*1.36);
+  }else{
+    const {x,z,yaw}=PAVILION;
+    stamp(1,x,z,x,z,2.12,2.15);
+    for(let i=0;i<6;i++){
+      const angle=yaw+(i+.5)*Math.PI/3,u=x+2.52*Math.sin(angle),v=z+2.52*Math.cos(angle);
+      stamp(2,u,v,u,v,.23,.8);
+    }
+    for(const deck of world.bridgeDecks)if(deck.walk){
+      for(const r of deck.runs)stamp(1,r.x0,r.z0,r.x0+r.dx,r.z0+r.dz,deck.w*.25,1.9);
+      for(const {centre,tangent,door} of deck.walk.corners)if(!door)for(const side of [-.675,.675]){
+        const u=x+centre.x+side*tangent.z,v=z+centre.z-side*tangent.x;
+        stamp(2,u,v,u,v,.18,.8);
+      }
     }
   }
   const texture=new T.DataTexture(data,w,h);
@@ -52,6 +56,7 @@ function shelter(world,box){
 // Windrows beneath overhanging white cherries. The clusters are composed from
 // spring views and are clipped to the same shoreline as the water mesh.
 function blossomDrift(world,time){
+  const WATER=world.tin.xinghu.level;
   const rand=lcg(16752),m=new T.Matrix4(),color=new T.Color(),scale=new T.Vector3();
   const g=new T.BufferGeometry();
   // A shallow cup catches light at the two lobes of a floating petal.
@@ -134,6 +139,10 @@ const fragmentShader=`
 #include <shadowmask_pars_fragment>
 uniform sampler2D mirror,slopes,shelterMap;
 uniform vec4 bounds;
+#ifdef LUOYING
+uniform float bedVisible;
+uniform vec2 springCentre;
+#endif
 uniform vec3 sunDir;
 uniform float t,late,reflecting,wind;
 uniform vec2 scale,mirrorTexel;
@@ -143,10 +152,14 @@ vec2 ripples(vec2 p){return texture2D(slopes,p).rg-vec2(.501961);}
 void main(){
   vec3 view=normalize(cameraPosition-point);
   float distanceEye=length(cameraPosition-point);
-  vec2 p=point.xz-vec2(94.29,593.16);
+  #ifdef LUOYING
+    vec2 p=point.xz-vec2(445.,-545.);
+  #else
+    vec2 p=point.xz-vec2(94.29,593.16);
+  #endif
   mat2 r=mat2(.8,-.6,.6,.8),s=mat2(.3846,.9231,-.9231,.3846);
   vec2 coast=(point.xz-bounds.xy)*bounds.zw;
-  vec3 field=mix(vec3(1.),texture2D(shelterMap,coast).rgb,wind);
+  vec4 field=mix(vec4(1.),texture2D(shelterMap,coast),wind);
   float openWater=smoothstep(.0,.56,field.r)*smoothstep(.0,1.,field.g);
   float clearance=min(6.5*field.r,.8*field.b);
   float contact=1.-smoothstep(.035,.29,clearance);
@@ -159,6 +172,13 @@ void main(){
   vec2 capillary=ripples(s*p*vec2(.71,.97)+vec2(-.061,.044)*t+.018*swell);
   slope+=capillary*mix(.34,.13,openWater)*(1.-smoothstep(7.,22.,distanceEye));
   slope*=wind*(.46+.54*openWater)*clamp(.82+1.8*gust.y,.34,1.45);
+  #ifdef LUOYING
+    // Wave packets radiate from the small aerator and decay away from it.
+    vec2 delta=point.xz-springCentre;
+    float radius=length(delta);
+    float ripple=sin(11.7*radius-6.1*t+.48*gust.x)*exp(-.47*radius);
+    slope+=delta/max(.02,radius)*ripple*(.85+sin(radius*2.9-1.2*t)*.33);
+  #endif
   vec3 n=normalize(vec3(slope.x*.045,1.,slope.y*.045));
   float facing=clamp(dot(view,n),0.,1.);
   float fresnel=.021+.979*pow(1.-facing,5.);
@@ -187,30 +207,60 @@ void main(){
   // Olive backscatter in open water, warmer suspended silt close to shore.
   // Shadowed water still receives diffuse skylight below the bridge.
   vec3 body=mix(vec3(.123,.109,.076),vec3(.078,.082,.065),depth);
+  #ifdef LUOYING
+    body=mix(vec3(.097,.113,.068),vec3(.029,.061,.039),depth);
+    body*=1.+.34*gust.y+.23*swell.x;
+  #endif
   body*=mix(vec3(1.),vec3(.96,.68,.49),late)*(.66+.34*sun)*(.54+.46*field.g);
   body*=clamp(1.+.39*gust.x+.17*swell.y,.78,1.22);
   float reflectionWeight=mix(.265,.87,fresnel)*(.78+.22*field.g)*mix(.67,1.,valid);
+  #ifdef LUOYING
+    // At high view angles the mirror gives way to the green water column.
+    reflectionWeight*=mix(1.,.24,smoothstep(.07,.69,facing))*(.42+.58*field.a);
+    body*=.63+.37*field.a;
+  #endif
   vec3 col=body*(1.-.58*fresnel)+reflected*reflectionWeight;
   // Dark contact at the wet stone with intermittent, narrow sky glints.
   float glint=smoothstep(.025,.21,dot(slope,view.xz)+.21*swell.x);
   col*=1.-.29*contact;
   col+=mix(vec3(.032,.035,.039),vec3(.052,.033,.018),late)*contact*glint*(.38+.62*sun);
   float spec=clamp(dot(ray,sunDir),0.,1.);
+  #ifdef LUOYING
+    sun*=.34+.66*field.a;
+  #endif
   col+=mix(vec3(1.,.92,.71),vec3(1.,.58,.26),late)*sun*(1.72*pow(spec,3400.)+.069*pow(spec,115.));
-  gl_FragColor=vec4(col,1.);
+  #ifdef LUOYING
+    col+=vec3(.17,.2,.173)*exp(-1.29*radius)*(1.+ripple)*(.65+.35*sun);
+    // Transmit the opaque lakebed only at short sight distances. Grazing
+    // rays and deep water become fully reflective/absorbing again.
+    float transmission=bedVisible*(1.-smoothstep(8.,32.,distanceEye))*smoothstep(.09,.67,facing);
+    transmission*=mix(.79,.21,depth)*(.91+.09*sun);
+    gl_FragColor=vec4(col,1.-transmission);
+  #else
+    gl_FragColor=vec4(col,1.);
+  #endif
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   #include <fog_fragment>
 }`;
 
 export function installXinghuWater(mesh,world,sky,time){
+  return installLakeWater(mesh,world,sky,time,null);
+}
+
+// Both lakes share wave slopes and a planar reflection renderer. Each owns
+// its own target, clipping height, shore mask, material and eviction state.
+export function installLakeWater(mesh,world,sky,time,pond){
   if(!mesh)return;
+  const WATER=(pond?world.tin.luoying:world.tin.xinghu).level;
   const box=mesh.geometry.boundingBox,center=box.getCenter(new T.Vector3());
   const u={...T.UniformsUtils.merge([T.UniformsLib.lights,T.UniformsLib.fog]),t:time,sunDir:sky.sunDir,late:sky.hour,
     bounds:{value:new T.Vector4(box.min.x,box.min.z,1/(box.max.x-box.min.x),1/(box.max.z-box.min.z))},
     slopes:{value:null},shelterMap:{value:null},reflected:{value:new T.Matrix4()},mirror:{value:null},
     wind:{value:0},reflecting:{value:0},scale:{value:new T.Vector2(1,1)},mirrorTexel:{value:new T.Vector2()}};
-  const mat=mesh.material=new T.ShaderMaterial({name:'星湖水面',uniforms:u,vertexShader,fragmentShader,lights:true,fog:true});
+  if(pond)Object.assign(u,{bedVisible:{value:0},springCentre:{value:pond.spring}});
+  const mat=mesh.material=new T.ShaderMaterial({name:pond?'落英湖水面':'星湖水面',uniforms:u,vertexShader,fragmentShader,
+    defines:pond?{LUOYING:1}:{},transparent:!!pond,lights:true,fog:true});
   const mirror=new T.PerspectiveCamera(),position=new T.Vector3(),forward=new T.Vector3(),aim=new T.Vector3();
   const clip=new T.Plane(),p=new T.Vector4(),q=new T.Vector4(),size=new T.Vector2(),normal=new T.Vector3(0,1,0);
   const lastView=new T.Matrix4(),lastLens=new T.Matrix4();
@@ -219,12 +269,12 @@ export function installXinghuWater(mesh,world,sky,time){
     wanted=true;
     if(building||u.wind.value||performance.now()<notBefore)return;
     building=true;
-    loadXinghu().then(({slopes,ripple})=>{
+    Promise.all([loadXinghu(),pond?.loadBeds().catch(()=>[])]).then(([{slopes,ripple},beds])=>{
       if(closed||!wanted)return;
       const tex=new T.DataTexture(slopes,ripple,ripple,T.RGFormat,T.UnsignedByteType);
       tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;
       tex.generateMipmaps=tex.needsUpdate=true;
-      u.slopes.value=tex;u.shelterMap.value=shelter(world,box);u.wind.value=1;
+      u.slopes.value=tex;u.shelterMap.value=shelter(world,box,beds);u.wind.value=1;
     }).catch(e=>{notBefore=performance.now()+30000;console.warn('Using calm water',e)}).finally(()=>{building=false});
   }
   function release(){
@@ -241,11 +291,11 @@ export function installXinghuWater(mesh,world,sky,time){
     if(closed)return;
     const d=eye.distanceTo(center);
     if(d<166){begin();u.reflecting.value=1-T.MathUtils.smoothstep(d,135,224)}
-    if(d<69&&!petals){petals=blossomDrift(world,time);mesh.add(petals)}
+    if(!pond&&d<69&&!petals){petals=blossomDrift(world,time);mesh.add(petals)}
     if(petals)petals.visible=d<69;
     if(wanted&&d>267)release();
   });
-  world.lakeStats=()=>({passes,calls,triangles,size:target?[target.width,target.height]:null,wind:u.wind.value,
+  world[pond?'luoyingWaterStats':'lakeStats']=()=>({passes,calls,triangles,size:target?[target.width,target.height]:null,wind:u.wind.value,
     petals:petals?.count??0});
   const hidden=[];
   function exclude(o){if(o?.visible){hidden.push(o);o.visible=false}}
@@ -285,6 +335,9 @@ export function installXinghuWater(mesh,world,sky,time){
     const auto=shadows.autoUpdate,dirty=shadows.needsUpdate;
     try{
       exclude(mesh);exclude(world.trees.far);
+      if(pond)for(const child of mesh.parent.children){
+        if(child.userData.lakeDetail)for(const object of child.children)if(object.userData.skipMirror)exclude(object);
+      }
       for(const l of world.structures)if(Math.hypot(l.a.x-center.x,l.a.z-center.z)>222){exclude(l.obj);exclude(l.proxy)}
       for(const tile of mesh.parent.parent.children)if(tile.geometry&&tile.geometry.boundingSphere.center.distanceTo(center)>195)exclude(tile);
       for(const root of scene.children){

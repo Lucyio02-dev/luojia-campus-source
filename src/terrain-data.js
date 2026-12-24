@@ -1,6 +1,5 @@
 // Shared between the geography worker, the in-page fallback and the offline checks.
 // The sampler always indexes the original source faces in their original order.
-import {WATER} from './xinghu-level.js';
 import {gunzipSync} from 'fflate';
 export const decodeJSON=data=>JSON.parse(new TextDecoder().decode(data));
 export function inflate(raw){
@@ -54,8 +53,9 @@ export function relief(b){
   }
   return {header,p,idx,groups,code,offsets,lookup,nx,size}
 }
-export function createSampler({header,p,idx,code,offsets,lookup,nx,size,xinghu}){
+export function createSampler({header,p,idx,code,offsets,lookup,nx,size,xinghu,luoying}){
   const lakeStart=xinghu?.start??-1,lakeEnd=lakeStart+(xinghu?.count??0);
+  const pondStart=luoying?.start??-1,pondEnd=pondStart+(luoying?.count??0);
   const {minX,minZ,maxX,maxZ}=header;
   function sample(x,z,result){
     if(x<=minX||x>=maxX||z<=minZ||z>=maxZ)return 19.5;
@@ -69,15 +69,16 @@ export function createSampler({header,p,idx,code,offsets,lookup,nx,size,xinghu})
       const b=(x1*dz-z1*dx)/den;if(b<-.000015||a+b>1.000015)continue;
       // Lake and bank faces share x/z vertices. Only the land inherits the
       // raised rim. Match the separate water mesh for picking and walking.
-      if(j>=lakeStart&&j<lakeEnd){
-        const mask=xinghu.mask[(j-lakeStart)/3];
+      const water=j>=lakeStart&&j<lakeEnd?xinghu:j>=pondStart&&j<pondEnd?luoying:null;
+      if(water){
+        const mask=water.mask[(j-water.start)/3];
         if((mask&1&&a<=1e-6)||(mask&2&&b<=1e-6)||(mask&4&&a+b>=.999999)||
            (mask&8&&a+b<=1e-6)||(mask&16&&a>=.999999)||(mask&32&&b>=.999999))continue;
         if(result){
           result.kind=code[j/3];result.name=header.classes[result.kind];result.index=j;
           result.normal?.set(0,1,0);
         }
-        return WATER;
+        return water.level;
       }
       if(result){
         result.kind=code[j/3];result.name=header.classes[result.kind];result.index=j;

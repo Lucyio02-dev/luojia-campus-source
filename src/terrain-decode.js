@@ -1,4 +1,4 @@
-import {levelXinghuBanks,guardXinghuShore} from './xinghu-level.js';
+import {levelXinghuBanks,levelLuoyingBanks,guardShores} from './xinghu-level.js';
 import {retainTerrain} from './terrain-grading.js';
 import {gradeGuiyuan,protectGuiyuan} from './guiyuan.js';
 import {permutation,restoreRelief,restoreOverview} from './terrain-codec.js';
@@ -24,6 +24,7 @@ function exactTerrain(input,spatial){
   }
   spatial.guiyuan=gradeGuiyuan(tin);
   spatial.xinghu=levelXinghuBanks(tin);
+  spatial.luoying=levelLuoyingBanks(tin);
   tin.normals=normalsFor(tin.p,tin.idx);
   return tin;
 }
@@ -35,6 +36,7 @@ function buildOverview(result,bytes,spatial){
   catch(error){result.warning=error.message}
   protectGuiyuan(tin,parent,spatial.guiyuan);
   if(tin.xinghu)retainTerrain(tin,parent,tin.xinghu.tile,spatial.xinghu);
+  for(const tile of tin.luoying?.tiles??[])retainTerrain(tin,parent,tile,spatial.luoying);
   result.tiles=tiles;
   result.overview=tiles.map(t=>build(t,parent));
   result.decimated=!!parent;
@@ -65,7 +67,7 @@ export function createDecoder(){
       overviewBytes=spatial.order=null;
     }
     if(pending.size)return null;
-    guardXinghuShore(result.tin,result.cost);
+    guardShores(result.tin,result.cost);
     return result;
   };
 }

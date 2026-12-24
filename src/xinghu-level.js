@@ -2,7 +2,7 @@ import {smoothBanks} from './terrain-grading.js';
 export const WATER=30.65,DECK=32.12;
 export const landings=[[77.18,613.29],[106.93,577.28]];
 
-// The lake occupies a single TIN group. Oppositely directed interior edges
+// A contiguous index range may span tiles. Oppositely directed interior edges
 // cancel, leaving its exact clockwise perimeter in the campus x/z frame.
 function shoreLoop({idx,header:h},{start,count}){
   const edges=new Map(),wet=new Set(),next=new Map();
@@ -17,7 +17,7 @@ function shoreLoop({idx,header:h},{start,count}){
     loop.push(v);v=next.get(v);
     if(v===startVertex)break;
   }
-  if(loop.length!==edges.size||v!==startVertex)throw Error('Xinghu shoreline is not closed');
+  if(loop.length!==edges.size||v!==startVertex)throw Error('Lake shoreline is not closed');
   // Mark exterior edges in barycentric order. An exact boundary sample
   // belongs to the coping, but all internal water seams remain water.
   const mask=new Uint8Array(count/3);
@@ -32,24 +32,37 @@ function shoreLoop({idx,header:h},{start,count}){
 // Keep the survey untouched. The decoded worker and the page fallback use
 // this same copy for near geometry, overview protection and navigation.
 export function levelXinghuBanks(tin){
-  const {groups,p,idx}=tin;
-  const lake=groups.find(g=>g.tile===32&&g.name==='lake');
+  const lake=tin.groups.find(g=>g.tile===32&&g.name==='lake');
   if(!lake)return [];
+  const retained=levelBanks(tin,'xinghu',[lake],WATER,DECK,9.8);
+  tin.shore=tin.xinghu.shore;
+  return retained;
+}
+
+export function levelLuoyingBanks(tin){
+  const parts=tin.groups.filter(g=>g.name==='lake'&&(g.tile===14||g.tile===15));
+  if(!parts.length)return [];
+  if(parts.length!==2||parts[0].start+parts[0].count!==parts[1].start)throw Error('Check Luoying survey split');
+  return levelBanks(tin,'luoying',parts,33.98,35.36,12.5);
+}
+
+function levelBanks(tin,key,parts,level,deck,radius){
+  const {groups,p,idx}=tin;
+  const tiles=parts.map(g=>g.tile);
+  const lake={...parts[0],count:parts.reduce((s,g)=>s+g.count,0)};
   const {wet,loop,mask}=shoreLoop(tin,lake);
   const shore=loop.map(i=>[p[3*i],p[3*i+2]]);
-  tin.shore=shore;
-  tin.xinghu={...lake,mask};
+  tin[key]={...lake,tiles,mask,shore,level,deck};
   const segments=shore.map(([x,z],i)=>{
     const [a,b]=shore[(i+1)%shore.length],dx=a-x,dz=b-z;
     return {x,z,dx,dz,rr:dx*dx+dz*dz};
   });
-  const radius=9.8;
   const xs=shore.map(a=>a[0]),zs=shore.map(a=>a[1]);
   const left=Math.min(...xs)-radius,right=Math.max(...xs)+radius;
   const near=Math.min(...zs)-radius,far=Math.max(...zs)+radius;
   const rim=new Set(loop),apron=new Set(loop),land=new Set(),faces=[];
   for(const {tile,name,start,count} of groups){
-    if(tile!==lake.tile||name==='lake')continue;
+    if(!tiles.includes(tile)||name==='lake')continue;
     for(let j=start;j<start+count;j+=3){
       const a=idx[j],b=idx[j+1],c=idx[j+2];
       if(p[a*3]<left-9||p[a*3]>right+9||p[a*3+2]<near-9||p[a*3+2]>far+9)continue;
@@ -71,28 +84,33 @@ export function levelXinghuBanks(tin){
     }
     if(best>=radius*radius)continue;
     const t=apron.has(i)?0:Math.max(0,(Math.sqrt(best)-2.2)/(radius-2.2));
-    p[3*i+1]=DECK+Math.max(0,y-DECK)*t*t*(3-2*t);
-    if(t>0)movable.set(3*i,Math.max(y+.25,DECK+.08));
+    p[3*i+1]=deck+Math.max(0,y-deck)*t*t*(3-2*t);
+    if(t>0)movable.set(3*i,Math.max(y+.25,deck+.08));
     if(!rim.has(i))retained.push(i);
   }
-  smoothBanks(tin,faces,movable,DECK,.72);
+  smoothBanks(tin,faces,movable,deck,.72);
   return retained;
 }
 
 // The metre grid rounds to its closest centre. A cell intersected by the
 // waterline must not let a walker step off a 1.47 m ledge. Keep the two
 // end cells inside the bridge footprint so the route graph can attach.
-export function guardXinghuShore({header:h,shore},cost){
+export function guardShores({header,shore,luoying},cost){
+  guard(header,shore,cost,landings,0);
+  guard(header,luoying?.shore,cost,[],.48);
+}
+
+function guard(h,shore,cost,portals,padding){
   if(!shore)return;
   const width=h.maxX-h.minX+1;
   for(const [i,[a,b]] of shore.entries()){
     const [u,v]=shore[(i+1)%shore.length],dx=u-a,dz=v-b;
-    const radius=.501*(Math.abs(dx)+Math.abs(dz));
-    for(let x=Math.ceil(Math.min(a,u)-.501);x<=Math.max(a,u)+.501;x++){
-      for(let z=Math.ceil(Math.min(b,v)-.501);z<=Math.max(b,v)+.501;z++){
+    const range=.501+padding,radius=.501*(Math.abs(dx)+Math.abs(dz))+padding*Math.hypot(dx,dz);
+    for(let x=Math.ceil(Math.min(a,u)-range);x<=Math.max(a,u)+range;x++){
+      for(let z=Math.ceil(Math.min(b,v)-range);z<=Math.max(b,v)+range;z++){
         const k=(z-h.minZ)*width+x-h.minX;
         if(!cost[k]||Math.abs((x-a)*dz-(z-b)*dx)>radius)continue;
-        if(landings.some(([xx,zz])=>Math.hypot(x-xx,z-zz)<.375))continue;
+        if(portals.some(([xx,zz])=>Math.hypot(x-xx,z-zz)<.375))continue;
         cost[k]=0;
       }
     }
