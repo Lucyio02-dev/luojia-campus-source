@@ -16,7 +16,10 @@ INDEX_NOTE = ('本索引仅记录本次交付的文件及其 SHA-256。各项测
 SITE_RESEARCH = ("research/ying/oldlibrary-photos.md", "research/ying/oldhall-photos.md",
                  "research/ying/songqing-photos.md", "research/ying/spring-methods.md",
                  "research/ying/sources.md", "research/gis/north.osm")
-DOCS = ("README.md", "DATA.md", "REFERENCES.md", "ACCEPTANCE.md", *SITE_RESEARCH)
+RIGHTS = ("LICENSE", "ASSET_LICENSE.md")
+SCREENSHOTS = tuple("docs/screenshots/" + name + ".jpg"
+                    for name in ("campus-overview", "cherry-avenue", "luoying-lake"))
+DOCS = (*RIGHTS, *SCREENSHOTS, "README.md", "DATA.md", "REFERENCES.md", "ACCEPTANCE.md", *SITE_RESEARCH)
 GIS = ("explore.py", "overpass.json", "south.osm", "lake.osm",
        "gedtm.npz", "cnbh.npz", "canopy.npz")
 HPC = ("prepare.py", "bake.py", "finish.py", "light.sbatch", "Invoke-LuojiaBake.ps1", "README.md")
@@ -136,6 +139,8 @@ def source():
     for name in (*DOCS, "DEVELOPMENT.md", "index.html", "package.json", "package-lock.json"):
         add(files, ROOT / name)
     add(files, DIST / "LICENSES.txt", "LICENSES.txt")
+    for name in ("cherry", "luoying", "xinghu", "ying-bracket"):
+        add(files, ROOT / "authoring" / (name + ".blend"))
     for file in sorted((ROOT / "src").rglob("*")):
         if file.is_file() and file.suffix in (".js", ".json", ".css"):
             add(files, file)

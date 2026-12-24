@@ -1,0 +1,20 @@
+name: 场景或功能建议
+description: 建议更新场景、路线、操作或项目文档
+body:
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: 希望改进的内容
+      description: 写明当前表现、希望达到的效果，以及涉及的地点、路线或页面。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 参考依据
+      description: 欢迎附上可公开访问的资料链接、照片日期、拍摄方向或同机位截图。
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 如何判断改进有效
+      description: 例如能从某级台阶正常走上平台，或人在指定机位可见某处地标。

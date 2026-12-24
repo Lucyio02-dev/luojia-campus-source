@@ -332,6 +332,15 @@ def verify(directory):
         # A pre-spring 3.0 archive has none of the new inputs. Partial sets fail source_inputs.
         spring = bool(SPRING_INPUTS & source.keys())
         docs = DOCS | SITE_RESEARCH if spring else DOCS
+        if {'LICENSE', 'ASSET_LICENSE.md', 'authoring/luoying.blend'} & (source.keys() | site.keys()):
+            docs = docs | {'LICENSE', 'ASSET_LICENSE.md', 'docs/screenshots/campus-overview.jpg',
+                           'docs/screenshots/cherry-avenue.jpg', 'docs/screenshots/luoying-lake.jpg'}
+            for model in ('cherry', 'luoying', 'xinghu', 'ying-bracket'):
+                check(src.getinfo(f'authoring/{model}.blend').file_size > 0, f'Missing Blender model: {model}')
+            standalone = (directory / OFFLINE).read_bytes()
+            for notice in ('LICENSE', 'ASSET_LICENSE.md'):
+                body = web.read(notice).decode('utf-8').replace('--', '—').encode('utf-8')
+                check(body.strip() and body in standalone, f'Missing offline notice: {notice}')
         original, lite, variants = resources(places, spring)
         if LUOYING_INPUTS & source.keys():
             original.add('survey/luoying.bin')

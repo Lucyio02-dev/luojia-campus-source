@@ -1,81 +1,87 @@
-# 珞珈漫游 3.0 · 武汉大学三维校园
+# 珞珈漫游 · 武汉大学三维校园
 
-一个可以步行、俯瞰、沿路自动行进和拍照的 Three.js 网页。文理学部和信息学部在同一坐标系下连续加载。场景从九一二操场上方开始，面对行政楼和珞珈山。按 M 打开地图，先试一次「路线 → 穿过牌坊上樱顶 → 从起点出发」。
+珞珈漫游是一个基于 Three.js 的校园漫游项目。从九一二操场出发，可以步行穿过樱花大道和樱顶，也可以俯瞰校园、沿路自动行进或拍照。文理学部与信息学部在同一坐标系中连续加载。
 
-## 春季场景 · 2026 年 12 月 14 日
+**[在线漫游](https://luojia-campus.pages.dev/)** · [手机横屏](https://luojia-campus.pages.dev/?landscape=1&mode=balanced) · [备用站点](https://lucyio02-dev.github.io/luojia-campus/) · [下载源码 ZIP](https://github.com/Lucyio02-dev/luojia-campus-source/archive/refs/heads/main.zip)
 
-从源码预览时依次执行 `npm ci`、`npm run build`、`npm run preview`，再点击以下机位。打开离线 HTML 时可以直接在地图中选择同名地点。
+[![九一二操场上空的实际网页画面，远处可见行政楼与珞珈山](docs/screenshots/campus-overview.jpg)](https://luojia-campus.pages.dev/?mode=balanced)
 
-- [樱花大道](http://127.0.0.1:4288/?view=sakura)沿老斋舍向东，查看树冠、树穴与落瓣。穿过志德门登上[樱顶](http://127.0.0.1:4288/?view=old)，查看平台树池、门廊石饰、窗面倒影和檐下斗拱。
-- 从[桂园操场](http://127.0.0.1:4288/?view=osmanthus)看向宋卿体育馆。球场边保留中央挡墙、植被、两侧看台和上下楼梯。
-- 在[星湖](http://127.0.0.1:4288/?view=star)沿岸横移，观察亭桥倒影、近岸落樱与日落水色。
+## 从哪里开始
 
-[验收记录](ACCEPTANCE.md)区分了历史性能基线和本轮实测。[开发说明](DEVELOPMENT.md)列出 Blender 资产制作、网页构建与复建方法。
-
-## 快速体验
-
-| 入口 | 推荐体验 |
+| 地点或路线 | 可以看到什么 |
 | --- | --- |
-| [九一二操场](http://127.0.0.1:4288/) | 面向行政楼俯瞰全场，按 G 落地，再沿看台前的台阶上行 |
-| [樱顶](http://127.0.0.1:4288/?view=old) | 从老图书馆转身，观察老斋舍平台和楼梯 |
-| [信部图书馆](http://127.0.0.1:4288/?view=info) | 走到信操，沿跑道绕行或切换俯瞰 |
-| [跨校区路线](http://127.0.0.1:4288/?trail=between) | 先查看路线和高程曲线，点「从起点出发」开始行进 |
+| [樱花大道](https://luojia-campus.pages.dev/?view=sakura) · [樱顶](https://luojia-campus.pages.dev/?view=old) | 老斋舍、树穴和落瓣，沿志德门台阶可接着走到老图书馆 |
+| [落英湖俯瞰](https://luojia-campus.pages.dev/?view=museum&look=lake) · [落英湖北岸步行](https://luojia-campus.pages.dev/?view=museum&look=lake&walk=1) | 从万林艺术博物馆旁看湖面，或沿北岸慢走 |
+| [桂园操场](https://luojia-campus.pages.dev/?view=osmanthus) · [星湖](https://luojia-campus.pages.dev/?view=star) | 看宋卿体育馆和场边看台，或沿湖观察博望亭和折桥 |
+| [从牌坊走到信图](https://luojia-campus.pages.dev/?trail=between) | 查看路线和高程，点「从起点出发」跨校区步行 |
 
-这些地址指向本机预览服务。部署后保留查询参数即可进入相同机位。场景按视线和路线准备地标，远处建筑使用轮廓，走近后切换为原有细节。手机和电脑首次访问都使用标准画质。网站先传地表预览贴图，再原位补齐清晰贴图。
+<a href="https://luojia-campus.pages.dev/?view=sakura"><img src="docs/screenshots/cherry-avenue.jpg" width="48%" alt="网页中的樱花大道与老斋舍"></a>
+<a href="https://luojia-campus.pages.dev/?view=museum&amp;look=lake"><img src="docs/screenshots/luoying-lake.jpg" width="48%" alt="从网页中俯瞰落英湖与万林艺术博物馆"></a>
 
-## 公网体验
+以上为公开站点的实际运行截图。地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。
 
-公开演示站点和导览视频单独发布。查看本次春季更新请优先打开本地预览或随附的离线 HTML。
+### 漫游操作
 
-- [打开标准画质漫游](https://lucyio02-dev.github.io/luojia-campus/?mode=balanced) 或用 [手机横屏入口](https://lucyio02-dev.github.io/luojia-campus/?landscape=1&mode=balanced) 直接横屏进入。
-- 手机竖屏时，点右上角「横屏」，将手机顶部转向左侧。浏览器不能自动旋转时，网页会在屏幕内旋转画面和控件。点击「退出横屏」即可恢复跟随设备方向。横竖切换期间，自动导览会继续播放。
-- [观看 1080p 自动导览](https://lucyio02-dev.github.io/luojia-campus/tour/)。播放页中的「横屏播放」可在竖屏锁定时使用，视频独立加载。
-
-## 打开方式
-
-- **单文件**　直接双击 `珞珈漫游·校园版3.0.html`，建议使用开启硬件加速的 Chrome 或 Edge。无需网络和安装，资源已经嵌入。手机的系统文件预览器可能不运行脚本，手机体验优先使用网站包。
-- **网站**　解压网站包，将包含 index.html 的目录整体放入任意静态网站目录。保留各子目录和大小写。使用 HTTP 或 HTTPS，支持在子目录下部署。Python 3 本地预览可在网站包根目录执行 `python -m http.server 4288 --bind 127.0.0.1`，再访问 [本机预览](http://127.0.0.1:4288/)。此地址仅在本机预览进程运行时可用。
-- **手动切换**　使用 `?mode=lite` 主动选择省内存模式，使用 `?mode=balanced` 指定标准画质。菜单中选择的模式会保存在本机浏览器中。在页面右上角的晴昼或日落菜单中也能切换画质。省内存模式保留全部地点、道路和路线，降低纹理、阴影、绘图分辨率和树木细节，上限目标约 30 帧每秒。浏览器需支持 WebGL 2。
-- **边界**　完整渲染范围内含校外街区与水面。模型供虚拟参观，居民楼以轮廓和近似层高展示，树木、跑步人物、车辆与光照为模拟效果。请勿将路线和高程用于现场导航或精密测量。
-
-## 手机实测
-
-将网站包解压到可访问的静态站点。手机浏览器打开该站点地址，电脑上的 `127.0.0.1` 只指向电脑本身。使用自己的可信局域网时，可在网站包根目录执行 `python -m http.server 4288 --bind 本机局域网地址`，手机与电脑连接同一网络，在手机地址栏填写 `http://本机局域网地址:4288/`。请把占位文字换成电脑实际的局域网 IPv4 地址。结束时按 Ctrl+C 停止临时服务。对外发布请使用 HTTPS 和静态资源缓存。
-
-需要记录真机表现时，给网址加上 `?diagnose=1`，例如 [测试信图入口](http://127.0.0.1:4288/?view=info&diagnose=1)。正常浏览默认不显示诊断工具。测试报告只保存在当前页面，可自行导出。启动和长时漫游记录见 [验收记录](ACCEPTANCE.md)，源码复建和性能测试方法见 [开发说明](DEVELOPMENT.md)。
-
-## 怎么逛
-
-| 操作 | 桌面端 | 触屏 |
+| 操作 | 桌面端 | 手机 |
 | --- | --- | --- |
-| 行走、环视 | WASD 或方向键，按住 Shift 加速，拖动画面转头 | 左下摇杆移动，拖动画面转头 |
-| 前往地面 | 点近处地面，空中点击可落地 | 轻点地面 |
-| 俯瞰与落地 | G 切换，E 升高，Q 降低，滚轮调焦 | 点「俯瞰」或「步行」，用升降按钮调整高度 |
-| 校园地图 | M 打开，拖动与滚轮缩放，Esc 返回 | 点小地图，拖动、双指缩放 |
-| 直达与带路 | 点地点照片直达，点脚印从当前位置沿路前往 | 同左 |
-| 自动行进 | 空格暂停或继续，Esc 退出行进，按钮可调 1×、2×、4× | 用底部播放、倍速和停止按钮 |
-| 拍照和取景 | P 保存纯场景 PNG，F 全屏，H 隐藏或恢复界面 | 点拍照按钮，可在漫游指南里隐藏界面 |
-| 快捷定位 | N 转向北，R 回到九一二，数字 1 到 0 直达前十个景点 | 点指南针朝北，点左上角标志回到九一二 |
+| 行走和转头 | WASD 或方向键，拖动画面转头，Shift 加速 | 左下摇杆移动，拖动画面转头 |
+| 切换俯瞰与步行 | G 切换，E 升高，Q 降低 | 点击「俯瞰」或「步行」，用升降按钮调整高度 |
+| 打开地图 | M 打开，点击地点照片直达，点击脚印沿路前往 | 点击小地图，双指缩放，选地点或路线 |
+| 自动导览和拍照 | 点底部「自动导览」，空格暂停或继续，Esc 退出，P 拍照 | 用底部按钮播放、暂停或退出，点击拍照按钮保存画面 |
 
-选择「自动导览」能看完整的约两分十二秒的 18 段运镜。空格可暂停，手动走动会接管视角。点击当前地名旁的圆形信息按钮可查看地点说明和资料来源。环境声默认关闭。
+自动导览包含 18 段运镜，约两分十二秒。手机竖屏时可点击右上角「横屏」，用「退出横屏」恢复跟随系统方向。桌面和手机默认使用标准画质。设备负载较高时，可在右上角画质菜单中选择「省内存」，也可使用 [省内存入口](https://luojia-campus.pages.dev/?mode=lite)。
 
-## 八条推荐路线
+<details>
+<summary>查看全部八条路线</summary>
 
-路线详情中可滑动高程曲线，查看对应位置、距起点里程和模拟高程。表内距离按三维场景中的水平投影取整。两个跑圈的测线在第一道内沿外约 30 厘米。以下链接以本机 4288 端口为例，部署后可将 `?` 开头的参数放到自己网站地址末尾。
+路线详情可滑动高程曲线，查看对应位置和模型高程。以下里程按场景中的水平投影取整。
 
-| 路线 | 模型里程 | 看点 |
+| 路线 | 模型里程 | 沿途地点 |
 | --- | ---: | --- |
-| [穿过牌坊上樱顶](http://127.0.0.1:4288/?trail=blossoms) | 1,041 m | 珞珈门、自强大道、教五转盘、鲲鹏广场、志德门 |
-| [从樱顶走到行政楼](http://127.0.0.1:4288/?trail=steps) | 462 m | 老图、樱花大道、九一二南看台折梯 |
-| [沿环山北路爬坡](http://127.0.0.1:4288/?trail=grove) | 707 m | 学府路、上山弯道与林地 |
-| [从珞瑜门到信图](http://127.0.0.1:4288/?trail=southern) | 491 m | 友谊广场、一教西拱门、信操 |
-| [信操到星湖](http://127.0.0.1:4288/?trail=water) | 664 m | 老国重、折桥、博望亭、星湖综合实验大楼 |
-| [从牌坊走到信图](http://127.0.0.1:4288/?trail=between) | 913 m | 汉林西路口、求是大道、求是二路 |
-| [绕九一二跑一圈](http://127.0.0.1:4288/?trail=lap912) | 400 m | 西直道、南看台和北弯道 |
-| [绕信操跑一圈](http://127.0.0.1:4288/?trail=lapinfo) | 400 m | 主席台、信图和主教 |
+| [穿过牌坊上樱顶](https://luojia-campus.pages.dev/?trail=blossoms) | 1,041 m | 珞珈门、自强大道、鲲鹏广场、志德门 |
+| [从樱顶走到行政楼](https://luojia-campus.pages.dev/?trail=steps) | 462 m | 老图、樱花大道、九一二南看台折梯 |
+| [沿环山北路爬坡](https://luojia-campus.pages.dev/?trail=grove) | 707 m | 学府路、上山弯道与林地 |
+| [从珞瑜门到信图](https://luojia-campus.pages.dev/?trail=southern) | 491 m | 友谊广场、一教西拱门、信操 |
+| [信操到星湖](https://luojia-campus.pages.dev/?trail=water) | 664 m | 老国重、折桥、博望亭 |
+| [从牌坊走到信图](https://luojia-campus.pages.dev/?trail=between) | 913 m | 汉林西路口、求是大道、求是二路 |
+| [绕九一二跑一圈](https://luojia-campus.pages.dev/?trail=lap912) | 400 m | 西直道、南看台、北弯道 |
+| [绕信操跑一圈](https://luojia-campus.pages.dev/?trail=lapinfo) | 400 m | 主席台、信图、主教 |
 
-地点也能通过 `?view=地点标识` 直接打开，示例有 [珞珈门路口](http://127.0.0.1:4288/?view=crossroad)、[樱顶](http://127.0.0.1:4288/?view=old)、[行政楼](http://127.0.0.1:4288/?view=admin)、[信图](http://127.0.0.1:4288/?view=info)和[老国重](http://127.0.0.1:4288/?view=liesmars)。路线参数优先于地点参数。
+</details>
 
-## 资料与署名
+校园模型和里程供虚拟参观使用。道路、高程、楼高和植被包含推估，实际出行与测绘请使用正式资料。范围、投影和精度依据见 [校园数据说明](DATA.md)。
 
-请保留 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 署名和 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 数据许可。地图依据、空间范围、数据字段、数据来源和改动见 [DATA.md](DATA.md)。实景视频、照片、地标依据、题字及 CC0 材质见 [REFERENCES.md](REFERENCES.md)。第三方软件许可已附在网站包及离线 HTML 内。
+## 下载与本地运行
+
+在线版可以直接在支持 WebGL 2 的浏览器中打开。要修改项目或生成离线版，可[下载当前源码 ZIP](https://github.com/Lucyio02-dev/luojia-campus-source/archive/refs/heads/main.zip)并解压，也可克隆仓库。
+
+```sh
+git clone https://github.com/Lucyio02-dev/luojia-campus-source.git
+cd luojia-campus-source
+```
+
+使用 Node.js 24 和 npm，在源码根目录安装依赖并启动开发环境。打开 [http://127.0.0.1:5288/](http://127.0.0.1:5288/)。
+
+```sh
+npm ci
+npm run dev
+```
+
+### 生成离线版或静态网站
+
+```sh
+npm run build
+```
+
+- **离线版**　双击源码根目录生成的 `珞珈漫游·校园版3.0.html`，构建后的单文件可以断网打开。建议使用启用硬件加速的 Chrome 或 Edge。手机优先使用在线版。
+- **网站版**　构建输出位于 `dist/`。运行 `npm run preview` 后打开 [http://127.0.0.1:4288/](http://127.0.0.1:4288/)。要生成带校验清单的网站 ZIP 和源码 ZIP，在构建成功后运行 `python -X utf8 scripts/package.py`。更多步骤见 [开发与构建](DEVELOPMENT.md)。
+
+## 参与项目
+
+- [报告问题或提出建议](https://github.com/Lucyio02-dev/luojia-campus-source/issues/new/choose)。反馈场景时，欢迎附上地点、入口链接、可复现操作和截图。
+- [贡献指南](https://github.com/Lucyio02-dev/luojia-campus-source/blob/main/CONTRIBUTING.md) 说明分支、测试、预览和提交 PR 的流程。
+- [开发与构建](DEVELOPMENT.md) 涵盖渲染模块、地形和模型再生成及性能测试。[验收记录](ACCEPTANCE.md) 记录浏览器、场景和设备的检查范围。
+
+## 许可与署名
+
+项目代码的权利见 [LICENSE](LICENSE)。场景模型、截图、武汉大学标识、地图与外部素材的适用条款见 [资产许可与署名](ASSET_LICENSE.md)。数据字段与来源见 [DATA.md](DATA.md)，实景建模依据和 CC0 材质来源见 [REFERENCES.md](REFERENCES.md)。随网页分发的第三方软件许可见 [LICENSES.txt](LICENSES.txt)。
