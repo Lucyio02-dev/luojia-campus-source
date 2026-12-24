@@ -10,15 +10,18 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: campus-ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+defaults:
+  run:
+    shell: bash
 
 jobs:
   build:
     name: Build and browser tests
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    concurrency:
+      group: campus-build-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     outputs:
       website_artifact_id: ${{ steps.website.outputs.artifact-id }}
     steps:
@@ -35,8 +38,13 @@ jobs:
           npm run build
           python3 -X utf8 scripts/package.py
           python3 -X utf8 scripts/verify-release.py
-      - name: Test the standalone HTML offline
-        run: npm test
+      - name: Check Luoying and Xinghu geometry
+        run: |
+          node scripts/luoying-check.mjs
+          node scripts/xinghu-check.mjs
+          node scripts/xinghu-bank-check.mjs
+      - name: Smoke test the standalone HTML offline
+        run: node tests/ci-smoke.mjs
       - name: Test the packaged website under a subpath
         run: |
           python3 -m zipfile -e '珞珈漫游·校园版3.0-网站.zip' "$RUNNER_TEMP/serve/luojia-campus"
@@ -45,7 +53,7 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           export TEST_URL=http://127.0.0.1:4288/luojia-campus/
           curl --fail --silent --show-error --retry 8 --retry-connrefused --retry-delay 1 "$TEST_URL" >/dev/null
-          npm test
+          node tests/ci-smoke.mjs
       - name: Stage website download
         env:
           SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -96,6 +104,9 @@ jobs:
       vars.PAGES_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    concurrency:
+      group: campus-production
+      cancel-in-progress: false
     environment:
       name: production
       url: https://luojia-campus.pages.dev/
@@ -152,6 +163,6 @@ jobs:
           wait "$cloudflare" || result=1
           wait "$github_pages" || result=1
           if (( result == 0 )); then
-            printf '\n两个线上入口的 HTML、入口资源、核心模型与旧导览入口均通过字节核对。\n' >>"$GITHUB_STEP_SUMMARY"
+            printf '\n两个线上入口的 HTML、入口资源、许可文件、核心模型与旧导览入口均通过字节核对。\n' >>"$GITHUB_STEP_SUMMARY"
           fi
           exit "$result"

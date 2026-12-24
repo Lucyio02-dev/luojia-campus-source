@@ -84,4 +84,6 @@ npm run build
 
 ## 许可与署名
 
-项目代码的权利见 [LICENSE](LICENSE)。场景模型、截图、武汉大学标识、地图与外部素材的适用条款见 [资产许可与署名](ASSET_LICENSE.md)。数据字段与来源见 [DATA.md](DATA.md)，实景建模依据和 CC0 材质来源见 [REFERENCES.md](REFERENCES.md)。随网页分发的第三方软件许可见 [LICENSES.txt](LICENSES.txt)。
+原创代码采用 [MIT](LICENSE)。原创模型和贴图采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)，允许按署名、非商业、相同方式共享的条件复用。地图数据、第三方软件、外部素材、武汉大学标识和题字适用各自条款。混合文件的处理、例外和署名示例见 [资产许可与署名](ASSET_LICENSE.md)。
+
+数据字段与来源见 [DATA.md](DATA.md)，实景建模依据和 CC0 材质来源见 [REFERENCES.md](REFERENCES.md)。随网页分发的第三方软件许可见 [LICENSES.txt](LICENSES.txt)。

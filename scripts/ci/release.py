@@ -81,7 +81,7 @@ def site_member(name):
 def verified_site(payload, destination):
     with ZipFile(payload) as site:
         members = inspect_zip(site, site_member, FILE_LIMIT)
-        required = {'index.html', 'MANIFEST.sha256', 'DATA.md', 'REFERENCES.md', 'LICENSES.txt'}
+        required = {'index.html', 'MANIFEST.sha256'} | PUBLIC_DOCS
         require(required <= members.keys(), 'Site files are missing')
         hashes = {}
         for line in site.read('MANIFEST.sha256').decode('utf-8').splitlines():
@@ -130,7 +130,7 @@ def verify_live(site, base, timeout):
     urls = {'': 'index.html'}
     for name in sorted(entry_links((site / 'index.html').read_bytes())):
         urls[name] = name
-    for name in ('survey/luoying.bin', 'survey/atlas.bin', 'terrain/relief.bin'):
+    for name in ('LICENSE', 'ASSET_LICENSE.md', 'survey/luoying.bin', 'survey/atlas.bin', 'terrain/relief.bin'):
         if (site / name).is_file():
             urls[name] = name
     if (site / 'tour/index.html').is_file():

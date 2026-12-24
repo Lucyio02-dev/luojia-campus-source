@@ -1,0 +1,135 @@
+name: Campus online preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Open pull request number
+        required: true
+        type: string
+      ci_run:
+        description: Successful Campus CI run ID for this pull request
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: campus-online-preview-${{ inputs.pull_request }}
+  cancel-in-progress: false
+
+jobs:
+  select:
+    name: Verify pull request and CI run
+    if: >-
+      github.repository == 'Lucyio02-dev/luojia-campus-source' &&
+      github.ref == 'refs/heads/main' && vars.PAGES_DEPLOY_ENABLED == 'true' &&
+      vars.PAGES_ONLINE_PREVIEW_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      artifact: ${{ steps.select.outputs.artifact }}
+      branch: ${{ steps.select.outputs.branch }}
+      commit: ${{ steps.select.outputs.commit }}
+      head: ${{ steps.select.outputs.head }}
+    steps:
+      - name: Find the successful build for this PR revision
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pull_request }}
+          CI_RUN: ${{ inputs.ci_run }}
+        run: |
+          [[ $PR_NUMBER =~ ^[1-9][0-9]*$ && $CI_RUN =~ ^[1-9][0-9]*$ ]]
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN")
+          jq -e --argjson pr "$pr" --arg repo "$GITHUB_REPOSITORY" '
+            $pr.state == "open" and $pr.draft == false and $pr.base.ref == "main" and
+            .event == "pull_request" and .conclusion == "success" and
+            .path == ".github/workflows/campus-ci.yml" and .repository.full_name == $repo and
+            .head_repository.full_name == $pr.head.repo.full_name and
+            .head_branch == $pr.head.ref and .head_sha == $pr.head.sha
+          ' <<<"$run" >/dev/null
+          head=$(jq -r .head.sha <<<"$pr")
+          commit=$(jq -r .merge_commit_sha <<<"$pr")
+          attempt=$(jq -r .run_attempt <<<"$run")
+          [[ $head =~ ^[0-9a-f]{40}$ && $commit =~ ^[0-9a-f]{40}$ && $attempt =~ ^[1-9][0-9]*$ ]]
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN/artifacts" \
+            --jq ".artifacts[] | select(.name == \"campus-site-$attempt\" and .expired == false) | .id")
+          [[ $artifact =~ ^[1-9][0-9]*$ ]]
+          branch="pr-$PR_NUMBER-${commit:0:12}"
+          {
+            printf 'artifact=%s\nbranch=%s\ncommit=%s\nhead=%s\n' "$artifact" "$branch" "$commit" "$head"
+          } >>"$GITHUB_OUTPUT"
+          printf '等待审核 PR #%s 的合并测试提交 `%s`。[构建记录](%s/%s/actions/runs/%s)\n' \
+            "$PR_NUMBER" "$commit" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$CI_RUN" >>"$GITHUB_STEP_SUMMARY"
+
+  preview:
+    name: Publish approved preview
+    needs: select
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://${{ needs.select.outputs.branch }}.luojia-campus.pages.dev/
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Download the selected PR artifact without extracting it
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.select.outputs.artifact }}
+          path: ${{ runner.temp }}/site-download
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.ci_run }}
+          skip-decompress: true
+      - name: Validate and stage approved public files
+        env:
+          SOURCE_HEAD: ${{ needs.select.outputs.head }}
+          SOURCE_COMMIT: ${{ needs.select.outputs.commit }}
+        run: |
+          artifacts=("$RUNNER_TEMP/site-download/"*)
+          test "${#artifacts[@]}" -eq 1
+          python3 scripts/ci/release.py stage "${artifacts[0]}" "$RUNNER_TEMP/static-files" "$SOURCE_HEAD" "$SOURCE_COMMIT"
+      - name: Check out the independent static repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: Lucyio02-dev/luojia-campus
+          ref: main
+          path: static-site
+          ssh-key: ${{ secrets.PAGES_DEPLOY_KEY }}
+      - name: Recheck the PR revision after review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pull_request }}
+          SOURCE_HEAD: ${{ needs.select.outputs.head }}
+          SOURCE_COMMIT: ${{ needs.select.outputs.commit }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" |
+            jq -e --arg head "$SOURCE_HEAD" --arg commit "$SOURCE_COMMIT" '
+              .state == "open" and .draft == false and .base.ref == "main" and
+              .head.sha == $head and .merge_commit_sha == $commit
+            ' >/dev/null
+      - name: Publish the Cloudflare preview branch
+        id: deploy
+        env:
+          BRANCH: ${{ needs.select.outputs.branch }}
+          SOURCE_COMMIT: ${{ needs.select.outputs.commit }}
+        run: bash scripts/ci/publish.sh "$RUNNER_TEMP/static-files" static-site "$BRANCH" "$SOURCE_COMMIT"
+      - name: Verify the online preview
+        env:
+          BRANCH: ${{ needs.select.outputs.branch }}
+          STATIC_SHA: ${{ steps.deploy.outputs.static_sha }}
+        run: |
+          url="https://$BRANCH.luojia-campus.pages.dev/"
+          printf '静态预览分支 `%s` 已推送，提交 `%s`。\n' "$BRANCH" "$STATIC_SHA" >>"$GITHUB_STEP_SUMMARY"
+          python3 scripts/ci/release.py verify-live static-site "$url"
+          printf '\n[打开已验证在线预览](%s)\n' "$url" >>"$GITHUB_STEP_SUMMARY"
