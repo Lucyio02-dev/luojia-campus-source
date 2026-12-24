@@ -21,6 +21,8 @@ git ls-remote origin refs/heads/main
 - **源码基线**　[0c5a803](https://github.com/Lucyio02-dev/luojia-campus-source/commit/0c5a803) 补齐落英湖、岸线和碰撞、生成与检查脚本以及可编辑工程。[维护改动](https://github.com/Lucyio02-dev/luojia-campus-source/pull/1) 包括贡献流程、分项授权、自动测试与部署。站点和源码均为公开仓库。
 - **站点基线**　[66c940f](https://github.com/Lucyio02-dev/luojia-campus/commit/66c940f) 移除了超限导览视频，[54accd5](https://github.com/Lucyio02-dev/luojia-campus/commit/54accd5) 使用 GitHub Pages Actions，应用画面未变。原入口 `assets/index-D8MXsX3e.js`，湖面文件 `survey/luoying.bin` 为 452,903 字节。当前版本以两仓的实时状态为准。
 - **验证边界**　Windows 清洁复建的 81 个非 HTML 运行文件与上述站点逐字节相同。首页和 `REFERENCES.md` 仅换行有差异。落英湖由 Blender 5.1.1 重导后，二进制 SHA-256 仍为 `4b8df2e26d8656f0213652733325132608d016d40e49a61087eb870833557821`。新打包流程额外携带两份授权文件，离线 HTML 摘要随之变化。
+- **首次协作验收**　[PR #1 的测试与预览包](https://github.com/Lucyio02-dev/luojia-campus-source/actions/runs/51515990644)已通过，合并提交为 `ce4bd2b`。实际下载的预览包经发布脚本筛选后，87 个文件与 Windows 独立构建逐字节一致。首次[在线预览](https://pr-1-b9a334e2daf6.luojia-campus.pages.dev/)由维护端手动将验过的文件发布至独立分支，静态提交为 `dcd5b03`，9 个在线文件核对通过。后续用已启用的在线预览工作流，审批前核对 PR 及运行号。首次预览未演练该工作流的人工审批步骤。
+- **本机证据**　`E:\AIGC\work\luojia-dsh-20261224\` 下的 `final/shots/` 有 `rebuild.json`、`interface-offline.json` 和 `interface-site.json`。Chrome 159 在离线和网站模式下均完成桌面与触屏模拟回归。预览比对在 `pr1/diff.json`，上次交付备份在 `pre-handoff/`。换机时可从源码重建或从相应 GitHub 运行页取得尚未过期的预览。
 - **本机保留**　`docs/PROJECT_STATUS_2026-12-15.md`、`docs/baselines/winter-2026-12-15/before.webp`、`docs/AI_HANDOFF_ONE_PHOTO.md` 是工作资料。冬景只完成了参考和春景对照。`E:\AIGC\work\luojia-one-photo` 是独立单图试验。不要把它们当作已上线的功能。导览 MP4 留在本机，旧 `/tour/` 跳转后要手动点「自动导览」。
 
 ## 本地运行与交付

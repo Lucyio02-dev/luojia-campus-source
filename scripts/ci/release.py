@@ -141,7 +141,10 @@ def verify_live(site, base, timeout):
         try:
             for route, expected in expected_files.items():
                 url = urljoin(base, route)
-                request = Request(url, headers={'Cache-Control': 'no-cache', 'Accept-Encoding': 'identity'})
+                request = Request(url, headers={
+                    'User-Agent': 'LuojiaCampus-DeploymentCheck/1.0 (+https://github.com/Lucyio02-dev/luojia-campus-source)',
+                    'Cache-Control': 'no-cache', 'Accept-Encoding': 'identity',
+                })
                 with urlopen(request, timeout=20) as response:
                     require(response.read(len(expected) + 1) == expected, f'Unexpected bytes at {url}')
             print(f'Verified {len(urls)} live files at {base}', flush=True)
