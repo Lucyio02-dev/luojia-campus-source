@@ -39,7 +39,8 @@ if [[ ! -f $repository/.nojekyll || ! -f $repository/tour/index.html ]]; then
 fi
 
 cp -R "$site/." "$repository/"
-git_site add --all
+(cd "$site" && find . -type f -print0) |
+  git_site --literal-pathspecs -c core.autocrlf=false add --pathspec-from-file=- --pathspec-file-nul
 
 if [[ -n $(git_site diff --cached --name-only --diff-filter=D) ]]; then
   echo 'The release would remove files from the static repository' >&2
