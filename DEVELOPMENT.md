@@ -13,9 +13,9 @@ npm run dev
 
 ## 版本管理
 
-源码仓库的 `main` 分支跟踪程序、场景输入、可复建脚本和选定验收记录。`v3.0.0` 对应更新前的源码包，`v3.0.0-spring.1` 标记春季场景快照。两次交付沿用校园版 3.0 的包名和 `package.json` 版本号。用 `git diff --stat v3.0.0 v3.0.0-spring.1` 查看差异。公开演示站点单独维护，提交源码不会触发上线。
+源码仓库的 `main` 分支跟踪程序、场景输入、可复建脚本和选定验收记录。`v3.0.0` 对应更新前的源码包，`v3.0.0-spring.1` 标记春季场景快照。两次交付沿用校园版 3.0 的包名和 `package.json` 版本号。用 `git diff --stat v3.0.0 v3.0.0-spring.1` 查看差异。公开站点单独维护，源码 main 通过自动检查并由所有者批准生产任务后才会更新。维护流程见 [自动化说明](https://github.com/Lucyio02-dev/luojia-campus-source/blob/main/docs/automation.md)。
 
-源码仓库中的 `authoring/` 保存定稿的可编辑 Blender 场景。运行网页只依赖 `src/`、`public/` 和构建文件。交付的源码 ZIP 内有 Blender 生成脚本，单独的 `.blend` 文件仅在源码仓库提供。编辑场景后导出到工作目录，再更新对应网页资产。导出时先检查 Blender 工程中的输出路径。
+源码仓库中的 `authoring/` 保存定稿的可编辑 Blender 场景。常规构建使用预生成的网页资产和仓库内的文档、许可与构建文件。当前源码 ZIP 同时包含生成脚本和四份 `.blend` 工程。此前的源码 ZIP 可能只包含生成脚本。编辑场景后导出到工作目录，再更新对应网页资产。导出时先检查 Blender 工程中的输出路径。
 
 构建目录、离线 HTML、压缩包、视频、测试截图和本地配置不进入 Git。`reports/release-index.json` 与 `MANIFEST.sha256` 在打包时生成，归档内保存的校验值以该次交付为准。
 

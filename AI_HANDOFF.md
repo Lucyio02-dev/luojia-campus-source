@@ -11,17 +11,41 @@ Set-Location -LiteralPath 'E:\AIGC\luojia-campus-v3'
 node docs/handoff.mjs
 ```
 
-在其他电脑上从私有源码仓库根目录执行，跳过第一行。[只读检查](docs/handoff.mjs) 只依赖 Node 内置模块和 Git。它列出本机提交、改动、构建文件和交付校验结果。没有 Node 时运行 `git status --short --branch`、`git log -3 --oneline --decorate`。有改动再看 `git diff --stat` 和 `git diff --cached --stat`。
+在其他电脑上从公开源码仓库根目录执行，跳过第一行。[只读检查](docs/handoff.mjs) 只依赖 Node 内置模块和 Git。它列出本机提交、改动、构建文件和交付校验结果。没有 Node 时运行 `git status --short --branch`、`git log -3 --oneline --decorate`。有改动再看 `git diff --stat` 和 `git diff --cached --stat`。
 
 `git status` 显示的上游状态来自本机最近一次同步。涉及远端时，另用 `git remote -v` 与 `git ls-remote --symref origin HEAD 'refs/tags/*'` 核对。断网时保留本地进度，记下哪个提交尚未核验。
 
 | 位置 | 用途 |
 | --- | --- |
-| [私有源码仓库](https://github.com/Lucyio02-dev/luojia-campus-source) · 本机 `E:\AIGC\luojia-campus-v3` | 日常开发入口，默认分支 `main`。这里的 `public/` 是打包输入。`E:\AIGC` 是父目录，旁边的 `luojia-campus`、`luojia` 是旧工程。 |
-| [公开静态仓库](https://github.com/Lucyio02-dev/luojia-campus) · 本机 `E:\AIGC\sites\luojia-campus` | 独立发布到 [GitHub Pages](https://lucyio02-dev.github.io/luojia-campus/)。保留 `.nojekyll` 和独立视频页 `tour/`。两个仓库各自有 `main`，提交源码不会更新公网。 |
-| [authoring/](authoring/) · 本机另有 `E:\AIGC\luojia-blender-lab` | 三份定稿的 Blender 工程随 Git 保存。相邻实验目录存放本机 Blender、参考照片、试验渲染和旧原型。换机只靠源码仓库即可构建网页。 |
+| [公开源码仓库](https://github.com/Lucyio02-dev/luojia-campus-source) · 本机 `E:\AIGC\luojia-campus-v3` | 日常开发入口，默认分支 `main`。这里的 `public/` 是打包输入。`E:\AIGC` 是父目录，旁边的 `luojia-campus`、`luojia` 是旧工程。 |
+| [公开静态仓库](https://github.com/Lucyio02-dev/luojia-campus) · 本机 `E:\AIGC\sites\luojia-campus` | 独立发布到 [Cloudflare Pages](https://luojia-campus.pages.dev/) 和 [GitHub Pages](https://lucyio02-dev.github.io/luojia-campus/)。保留 `.nojekyll` 和 `tour/` 跳转页，不发布 MP4。两个仓库各自有 `main`，生产流程见 [自动化说明](docs/automation.md)。 |
+| [authoring/](authoring/) · 本机另有 `E:\AIGC\luojia-blender-lab` | 四份定稿的 Blender 工程随 Git 保存。相邻实验目录存放本机 Blender、参考照片、试验渲染和旧原型。换机只靠源码仓库即可构建网页。 |
 
 ## 工作断点
+
+**2026-12-24 · 维护交接。** 从 [DSH_HANDOFF.md](DSH_HANDOFF.md) 接手。源码 `0c5a803` 已包含落英湖、生成工具及可编辑模型。两个仓库均已公开，静态站点 `54accd5` 已切换到 GitHub Pages Actions，Cloudflare 继续跟踪静态 main。下方日期记录保留历史背景，当前的许可、贡献和审核发布流程以仓库根目录和 [自动化说明](docs/automation.md) 为准。
+
+**2026 年 12 月 18 日 · Cloudflare Pages 已上线。** [公网入口](https://luojia-campus.pages.dev/)。独立发布仓库 `main` 从 `95d01cde` 更新至 `66c940f`，未重建 3D 场景。旧 `tour/` 改为跳转到标准画质首页，访客点击「自动导览」开始。原视频页、封面和 MP4 已校验备份至 `shots/pre-cloudflare-95d01cde/tour/`。发布树 130 个文件，最大 8,139,475 字节。Cloudflare Pages 检查成功；首页、入口 JS、落英湖模型与跳转页均和发布文件一致。Chrome 实测旧入口跳转成功，点击后导览从 00:00 前进至 00:01，未复跑全程。
+
+**2026 年 12 月 15 日 · 校园版全程自动导览已重录。** 本机成片为 `珞珈漫游·全程自动导览-20261215-1080p.mp4`，保留原生界面、晴昼、标准画质及静音。18 段共 132 秒，1920 × 1080、30 fps、3960 帧。录制与解码检查见 `shots/native-tour-20261215/record.json`、`check.json` 和 `contact.jpg`。旧片和公网 `tour/` 未改。如需更新视频页，先从这份新片生成网页播放版。
+
+**2026 年 12 月 15 日 · 单张照片实景漫游交接（本机 `docs/AI_HANDOFF_ONE_PHOTO.md`）。** 用户最看重镜头离开原机位后仍像实拍。宋卿体育馆、老图书馆各用一张照片做了本地试片和交互页，尚未接入校园版或发布。接手这条线先看试片后半段，横移检查老图书馆柱后新露出的墙面，再决定下一轮实验。下方落英湖记录属于校园版发布工作。
+
+**2026 年 12 月 15 日 · 落英湖已上线。** 公开 `main` 从 `b2a6f418` 更新至 `95d01cde`，GitHub Pages 于北京时间 13 点 47 分完成构建。点击[俯瞰湖面](https://lucyio02-dev.github.io/luojia-campus/?view=museum&look=lake)或[北岸步行](https://lucyio02-dev.github.io/luojia-campus/?view=museum&look=lake&walk=1)直达。发布使用私有仓库 `147a4d8` 加本地落英湖改动，源码 ZIP 的 SHA-256 为 `6451348086fbb652d1b03e608fe55f76c6bdbdddb5dfe5b19e64e5e3a9c9861d`。本次仅推送独立静态仓库。
+
+- **公网验证**　`shots/luoying/pages-assets.json` 中 9 项 HTTPS 检查均为 200，响应与公开提交逐字节一致，涵盖入口、JS、CSS、模型、索引、`tour/` 与 `.nojekyll`。入口为 `assets/index-D8MXsX3e.js`，`survey/luoying.bin` 为 452,903 字节。公开索引按站点实际换行计算入口与 4 份历史报告的校验值，ZIP 索引对应包内原件。
+- **访客实测**　`shots/luoying/pages-live.json` 记录了桌面俯瞰、桌面步行和触屏横屏步行。`shots/interface-luoying-public.json` 记录了公网桌面与触屏模拟全套交互检查，均通过。`shots/rebuild.json` 记录了独立复建，82 份运行文件、3 份文档、离线 HTML 全部一致。旧交付物留在 `shots/luoying/prepublish-b2a6f418/`。
+- **后续**　用手机真机复核北岸步行时的帧率和内存。模型已于 12 月 24 日随源码归档。
+
+### 上线前核对记录
+
+**2026-12-15 13:45（北京时间）· 落英湖本机构建与公网版本核对。** 当时私有 `main` 与远端均为 `147a4d8`，落英湖改动在工作区。可编辑工程为 `authoring/luoying.blend`，网页读取 `public/survey/luoying.bin`，直达机位见 [src/luoying-sites.js](src/luoying-sites.js)。
+
+- **本机构建**　[俯视落英湖](http://127.0.0.1:4288/?view=museum&look=lake) · [北岸步行](http://127.0.0.1:4288/?view=museum&look=lake&walk=1)。核对期间 `4288` 更新为 `assets/index-D8MXsX3e.js`。`shots/luoying/release-preview.json` 记录了俯视、步行和桌面触屏模拟，三次均加载了与本地一致的模型。13:40 生成的 `珞珈漫游·校园版3.0.html` 已内嵌同一模型。断网俯视与步行记录见 `shots/luoying/release-offline.json`。13:44 更新的两个 ZIP 均包含该模型，HTML 和两个 ZIP 的 SHA-256 均与 `DELIVERY-SHA256.txt` 一致。
+- **开发站**　[俯视](http://127.0.0.1:5288/?view=museum&look=lake) · [步行](http://127.0.0.1:5288/?view=museum&look=lake&walk=1)。Chrome 普通访客模式实测两个入口均就绪，视角正确，模型均返回 HTTP 200，452,903 字节与磁盘文件逐字节一致。检查退出码为 0。本机证据见 `shots/luoying/direct-entries.json`、`direct-air.jpg`、`direct-walk.jpg`（同一目录）。
+- **公网**　核对时公开 `main` 为 `b2a6f418`，线上入口 `assets/index-UeLNEuit.js` 的 SHA-256 与[首发记录](reports/live-publication-2026-12-15.json)一致，公网 `survey/luoying.bin` 返回 404。若继续发布，先核对最新交付清单和独立仓库中未提交的验收记录，再按「构建、验收与上线」补齐尚未完成的步骤。上线后复核入口哈希、模型内容和两个机位。
+
+### 首轮公网发布记录（落英湖改动前）
 
 **2026-12-15 · 首轮公网版本已上线；公网验收记录正在并入正式交付。** 本地验收所据的私有源码提交为 `bfaf772`，远端 `main` 已核实一致。公开站点已在独立仓库部署；应用内容提交 `b2a6f418` 的 Pages build 为 `built`，实际 URL 返回 200，脚本哈希与发布索引一致。公开仓库保留 `tour/`、`.nojekyll`，两个源树在发布前均干净。
 
@@ -30,14 +54,14 @@ node docs/handoff.mjs
 | [本地地标复核](reports/public-iteration-2026-12-15.json) | 25 处俯览与 25 处可步行视角、触屏模拟下 25 处俯览；各处关键地标进入流送，行人落点可行走，访问往返触发资源回收；浏览器和流送错误为零。完整图像记录位于本机忽略目录 `shots/dec15-final/`、`shots/dec15-public/`。 |
 | [实际公网复验](reports/live-publication-2026-12-15.json) | 以公开 HTTPS URL 运行 `npm test`，Chrome 159 桌面 1440 × 855 和触屏模拟 393 × 852 / 横屏均通过。地图、8 条路线、自动导览、横屏、截图及地理导出通过；错误为零。单次首次可操作读数分别为 6,237 ms、4,755 ms，仅作公网观察值，不当作统计性能基准。 |
 | 冷启动基线 | 每个代表地点/设备/缓存模式各测两次。20 Mbps、80 ms 模拟网络下触屏首次可操作中位 5.13–5.30 秒、细节就绪 6.96–7.14 秒；**3 秒目标仍未达成，首轮发布未解决该性能问题**。未测试实体手机的帧率、内存和温控。 |
-| 当前发布队列 | 新增公网报告后，执行 `python -X utf8 scripts/package.py`、`python -X utf8 scripts/verify-release.py`、`python -X utf8 scripts/rebuild.py`。将交付包增量覆盖到独立 Pages 仓库；保留老哈希资产、视频、`tour/`、`.nojekyll`。确认新 Pages `built` 提交，并再核一次 `index.html` 和入口哈希。 |
+| 当前发布队列 | 新增公网报告后，执行 `python -X utf8 scripts/package.py`、`python -X utf8 scripts/verify-release.py`、`python -X utf8 scripts/rebuild.py`。将交付包增量覆盖到独立 Pages 仓库；保留老哈希资产、`tour/` 跳转页、`.nojekyll`。确认新 Pages `built` 提交，并再核一次 `index.html` 和入口哈希。 |
 
 本轮没有改写经 `v3.0.0-spring.1` 验收的运行时代码、地形或建筑。首发用已验收春季版，不以发布速度掩盖几何误差或冷启动瓶颈。**下一轮第一项**：基于 [冷启动资料](reports/public-iteration-2026-12-15.json) 分别测 `relief.bin` 下载、解码和 WebGL 首屏就绪，先在手机实机建立新基线，再决定分区传输或渐进初始化，不先改默认画质。
 | 已知快照 | 可核对的事实 |
 | --- | --- |
 | `v3.0.0` · `fa4f5b3` | 从更新前的源码 ZIP 还原的基线。用 [版本差异](https://github.com/Lucyio02-dev/luojia-campus-source/compare/v3.0.0...v3.0.0-spring.1) 回看本轮修改。 |
 | `003549a` → `v3.0.0-spring.1` · `6fa9b5f` | 前者包含场景、脚本与测试，后者补齐三个 `.blend`。这是已验收的场景版本。文档提交可使 `HEAD` 继续前进，`package.json` 仍是 `3.0.0`。 |
-| 公开站点仓库 `1f325ad` | 交接日核对到的公开分支提交。春季版尚未在该站发布。用户反馈旧画面时，先查他打开的是公网、本地开发站、构建预览还是旧 HTML。 |
+| 公开站点仓库 `1f325ad` → `b2a6f418` | 前者为春季版上线前的快照，后者为春季首发。用户反馈旧画面时，先查他打开的是公网、本地开发站、构建预览还是旧 HTML。 |
 | 本机交付 | 根目录 `珞珈漫游·校园版3.0.html`、同名前缀的 `-网站.zip`、`-源码.zip` 和 `DELIVERY-SHA256.txt` 已验证。它们随构建生成，新克隆缺少这些文件属正常情况。 |
 
 **从中断恢复**　先比对上表、Git 差异、最近文件时间及命令退出状态。`shots/` 中可能已有成功的分组结果。若网络在推送时中断，用 `git rev-parse HEAD` 和 `git ls-remote origin refs/heads/main` 比较完整提交号。若相同，保留该结果。若不同，先查远端进展再补缺项，避免盲目覆盖。
@@ -92,9 +116,10 @@ node docs/handoff.mjs
 | --- | --- |
 | [cherry.blend](authoring/cherry.blend) | [cherry.py](tools/cherry.py) 生成四组共 841 朵花的花枝原型和透明 PNG。[cherry.mjs](scripts/cherry.mjs) 写 `public/survey/cherry.webp`。树形或花枝变化后，用 5288 上的 [canopy.mjs](tests/canopy.mjs) 重投影 `trees.webp`。841 是原型中的数量。 |
 | [ying-bracket.blend](authoring/ying-bracket.blend) | [ying-bracket.py](tools/ying-bracket.py) 直接写 [毫米制斗拱网格](src/campus/ying-bracket.json)。窗外景观变动后，开发站运行时用 `node scripts/ying-views.mjs` 更新两机位、昼昏共四格 `ying-views.webp`。 |
+| [luoying.blend](authoring/luoying.blend) | [导出湖岸](scripts/luoying-export.mjs)后用 [luoying.py](tools/luoying.py) 生成模型。脚本会写回工程和运行时二进制，先在独立副本操作。 |
 | [xinghu.blend](authoring/xinghu.blend) | [xinghu.py](tools/xinghu.py) 使用 `public/survey/relief.bin`，在指定目录导出 `xinghu.bin`。核对标高、亭桥和通行后再替换 `public/survey/xinghu.bin`。水面实时反射单独在网页检查。 |
 
-本机曾用 `E:\AIGC\luojia-blender-lab\.runtime\blender-5.1.1-windows-x64\blender.exe`。运行前用 `Test-Path -LiteralPath` 核实。三份 Git 工程已用 Blender 5.1.1 独立打开。新电脑可从脚本及已生成素材开始，不依赖实验目录。两条抖音参考仅核对到作品页，未取得可验证工程或完整帧，具体依据和局限见 [建模资料](research/ying/spring-methods.md)。
+本机曾用 `E:\AIGC\luojia-blender-lab\.runtime\blender-5.1.1-windows-x64\blender.exe`。运行前用 `Test-Path -LiteralPath` 核实。四份 Git 工程已分批用 Blender 5.1.1 独立打开。新电脑可从脚本及已生成素材开始，不依赖实验目录。两条抖音参考仅核对到作品页，未取得可验证工程或完整帧，具体依据和局限见 [建模资料](research/ying/spring-methods.md)。
 
 地理输入在 [research/gis/](research/gis/)。整套 GIS 再生成按 [DATA.md](DATA.md) 的顺序执行。`npm run prepare-assets` 更新远景剪影、地形映射与传输包，并检查地形。`node tests/thumbnails.mjs sakura old osmanthus gym star` 只重拍指定卡片，依赖 5288，会写入 `public/places/`。保留 OSM 署名、数据许可、可导出数据与 [软件许可](LICENSES.txt)。公开照片用于校核，逐株位置和尺寸仍需实地测量才能作为测绘成果。
 
@@ -107,6 +132,7 @@ node docs/handoff.mjs
 | 花枝与落瓣 | `node scripts/cherry-check.mjs`、`node scripts/avenue-floor-check.mjs` | `roots dorm avenue sakura canopy spring`，横移看花片和树根。 |
 | 樱顶建筑与植被 | `node scripts/ying-check.mjs`、`node scripts/ying-garden-check.mjs` | `terrace courtyard terraceSide approach old eaves portico colonnade librarySide oldDusk`。Windows 上 `courtyard` 和旧名 `courtYard` 路径冲突，侧向机位用 `terraceSide`。 |
 | 桂操 | `node scripts/guiyuan-check.mjs`、`node scripts/terrain-check.mjs` | `wall wallHigh courts steps stair gym osmanthus`，看网柱接地、中央高坎和两端通行。 |
+| 落英湖 | `node scripts/luoying-check.mjs` | 在开发站上运行 `node tests/luoying.mjs` 和 `node tests/luoying.mjs --touch`。 |
 | 星湖 | `node scripts/xinghu-check.mjs`、`node scripts/xinghu-bank-check.mjs` | `petals pondEdge lake bridge sunset`，离开湖区回访。 |
 | 通行、地图或导览 | 5288 上 `npm run routes -- --all`、`node tests/trails.mjs`、`node tests/guide.mjs` | 触控横屏跑 `node tests/landscape.mjs`，地图拖拽后再点选。 |
 | 启动、内存、网络恢复 | 4288 上 `npm run bench -- --view=stadium,info --runs=5`、`node tests/arrival-faults.mjs` | 5288 上 `npm run stream -- --minutes=15`。真机用 `?view=stadium&mode=balanced&diagnose=1`，导出后用 `node scripts/device-summary.mjs luojia-device.json` 汇总。 |
@@ -131,8 +157,8 @@ try { npm test } finally { Remove-Item Env:\TEST_URL }
 ```
 
 3. 核对本轮测试证据并更新 [ACCEPTANCE.md](ACCEPTANCE.md)。分发时依次运行 `python -X utf8 scripts/package.py`、`python -X utf8 scripts/verify-release.py`、`python -X utf8 scripts/rebuild.py`。最后一项只对可信源码包执行，默认离线使用 npm 缓存，缺包才考虑 `--allow-network`。校验与复建报告分别看 `DELIVERY-SHA256.txt`、包内 `MANIFEST.sha256`、`reports/release-index.json`、`shots/rebuild.json`。打包会收录 `reports/` 根目录 JSON，先检查内容适合分发。
-4. Git 是长期开发资料的来源。`.blend`、本交接文档、`AGENTS.md` 和 `docs/` 仅随私有源码仓库保存。源码 ZIP 有生成脚本和网页所需输入。`shots/`、视频、依赖、`dist/`、交付压缩包和本地配置均未纳入 Git。运行源码和分发文件的对应关系以具体交付的校验记录为准。
-5. **仅当任务涉及公网发布时**，在独立静态仓库记录原提交并检查工作区。按已验证网站包的入口及引用文件同步运行资源和署名，检查公开范围，保留 `tour/`、`.nojekyll` 和已有独立内容。`dist/` 可能残留旧哈希文件。上线后核对 Pages 返回的入口和 JS 哈希，再试樱花大道、地图、触屏横屏、星湖和视频页。记录源码与部署两个提交号。需要回退时以对应仓库的已知可用版本为依据，保留其他人的未提交修改。
+4. Git 是长期开发资料的来源。当前源码 ZIP 包含四份 `.blend`、生成脚本和网页所需输入。维护文档与工作流以 Git 仓库为准。`shots/`、视频、依赖、`dist/`、交付压缩包和本地配置均未纳入 Git。运行源码和分发文件的对应关系以具体交付的校验记录为准。
+5. **仅当任务涉及公网发布时**，在独立静态仓库记录原提交并检查工作区。按已验证网站包的入口及引用文件同步运行资源和署名，检查公开范围，保留 `tour/`、`.nojekyll` 和已有独立内容。`dist/` 可能残留旧哈希文件。上线后核对 Pages 返回的入口和 JS 哈希，再试樱花大道、地图、触屏横屏、星湖和 `tour/` 跳转。检查发布树单文件不超过 25 MiB，不要将本地视频复制回站点。记录源码与部署两个提交号。需要回退时以对应仓库的已知可用版本为依据，保留其他人的未提交修改。
 
 ## 当前证据与可选优化方向
 
@@ -156,7 +182,7 @@ try { npm test } finally { Remove-Item Env:\TEST_URL }
 已验证的命令、退出状态、报告或截图
 未提交改动、尚未验证的部分、阻塞原因
 下一步的第一条命令或具体动作，以及验收条件
-本地交付、私有源码、公开站点各自的版本及差异
+本地交付、公开源码、公开站点各自的版本及差异
 ```
 
 新会话开场可以直接使用这段话。

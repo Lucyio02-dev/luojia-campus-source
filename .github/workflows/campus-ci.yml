@@ -1,0 +1,168 @@
+name: Campus CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build and browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: campus-build-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    outputs:
+      website_artifact_id: ${{ steps.website.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24.15.0
+          package-manager-cache: false
+      - name: Build and verify delivery
+        run: |
+          npm ci
+          npm run build
+          python3 -X utf8 scripts/package.py
+          python3 -X utf8 scripts/verify-release.py
+      - name: Check Luoying and Xinghu geometry
+        run: |
+          node scripts/luoying-check.mjs
+          node scripts/xinghu-check.mjs
+          node scripts/xinghu-bank-check.mjs
+      - name: Smoke test the standalone HTML offline
+        run: node tests/ci-smoke.mjs
+      - name: Test the packaged website under a subpath
+        run: |
+          python3 -m zipfile -e '珞珈漫游·校园版3.0-网站.zip' "$RUNNER_TEMP/serve/luojia-campus"
+          python3 -m http.server 4288 --bind 127.0.0.1 --directory "$RUNNER_TEMP/serve" >"$RUNNER_TEMP/site.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          export TEST_URL=http://127.0.0.1:4288/luojia-campus/
+          curl --fail --silent --show-error --retry 8 --retry-connrefused --retry-delay 1 "$TEST_URL" >/dev/null
+          node tests/ci-smoke.mjs
+      - name: Stage website download
+        env:
+          SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 scripts/ci/release.py pack "$RUNNER_TEMP/campus-download" "$SOURCE_HEAD" "$GITHUB_SHA"
+      - name: Upload website download
+        id: website
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: campus-site-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/campus-download/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload standalone HTML
+        id: offline
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: campus-offline-${{ github.run_attempt }}
+          path: 珞珈漫游·校园版3.0.html
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload browser test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: campus-browser-results-${{ github.run_attempt }}
+          path: shots/interface-*.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Link the previews
+        env:
+          WEBSITE_URL: ${{ steps.website.outputs.artifact-url }}
+          OFFLINE_URL: ${{ steps.offline.outputs.artifact-url }}
+        run: |
+          {
+            printf '## 珞珈漫游预览\n\n'
+            printf -- '- [离线预览](%s)。解压后双击 HTML。\n' "$OFFLINE_URL"
+            printf -- '- [网站预览](%s)。解压后打开其中的 `site.zip`，在再次解压的目录中运行 `python -m http.server 4288`，浏览 `http://localhost:4288/`。\n' "$WEBSITE_URL"
+            printf '\n测试版本 `%s`。浏览器报告见本次运行的 Artifacts。\n' "$GITHUB_SHA"
+          } >>"$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: Publish production site
+    needs: build
+    if: >-
+      github.repository == 'Lucyio02-dev/luojia-campus-source' &&
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+      vars.PAGES_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    concurrency:
+      group: campus-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://luojia-campus.pages.dev/
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Download the verified build without extracting it
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.build.outputs.website_artifact_id }}
+          path: ${{ runner.temp }}/site-download
+          skip-decompress: true
+      - name: Validate and stage static files
+        run: |
+          artifacts=("$RUNNER_TEMP/site-download/"*)
+          test "${#artifacts[@]}" -eq 1
+          python3 scripts/ci/release.py stage "${artifacts[0]}" "$RUNNER_TEMP/static-files" "$GITHUB_SHA" "$GITHUB_SHA"
+      - name: Check out the independent static repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: Lucyio02-dev/luojia-campus
+          ref: main
+          path: static-site
+          ssh-key: ${{ secrets.PAGES_DEPLOY_KEY }}
+      - name: Confirm this is the latest source main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ $current != "$GITHUB_SHA" ]]; then
+            echo 'Source main advanced. Approve the newer run or dispatch Campus CI on current main.' >&2
+            exit 1
+          fi
+      - name: Publish the tested website
+        id: deploy
+        run: bash scripts/ci/publish.sh "$RUNNER_TEMP/static-files" static-site main "$GITHUB_SHA"
+      - name: Record the published source and static commits
+        env:
+          STATIC_SHA: ${{ steps.deploy.outputs.static_sha }}
+        run: |
+          {
+            printf '## 已推送静态站点\n\n'
+            printf '源码提交 `%s`，静态提交 [%s](https://github.com/Lucyio02-dev/luojia-campus/commit/%s)。\n\n' "$GITHUB_SHA" "$STATIC_SHA" "$STATIC_SHA"
+            printf '[Cloudflare Pages](https://luojia-campus.pages.dev/) · [GitHub Pages](https://lucyio02-dev.github.io/luojia-campus/)\n'
+          } >>"$GITHUB_STEP_SUMMARY"
+      - name: Verify both live deployments
+        run: |
+          python3 scripts/ci/release.py verify-live static-site https://luojia-campus.pages.dev/ &
+          cloudflare=$!
+          python3 scripts/ci/release.py verify-live static-site https://lucyio02-dev.github.io/luojia-campus/ &
+          github_pages=$!
+          result=0
+          wait "$cloudflare" || result=1
+          wait "$github_pages" || result=1
+          if (( result == 0 )); then
+            printf '\n两个线上入口的 HTML、入口资源、许可文件、核心模型与旧导览入口均通过字节核对。\n' >>"$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$result"

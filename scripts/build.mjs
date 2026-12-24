@@ -72,8 +72,10 @@ for(const f of names)if(!stock['places/'+f])throw new Error('Run node tests/thum
 const notice=['three','lucide','fflate'].map(async pkg=>await fs.readFile('node_modules/'+pkg+'/LICENSE','utf8'));
 const licenses=(await Promise.all(notice)).join('\n\n');
 await fs.writeFile(output('LICENSES.txt'),licenses);
-for(const name of ['DATA.md','REFERENCES.md'])await fs.copyFile(name,output(name));
-html=html.replace('</body>',()=>'<script>window.__STOCK='+JSON.stringify(stock)+';document.currentScript.remove()</script>\n<script type="module">'+js.replace(/<\/script/gi,'<\\/script')+'</script>\n<!--\n'+licenses.replaceAll('--','—')+'\n-->\n</body>');
+const rights=['LICENSE','ASSET_LICENSE.md'];
+for(const name of ['DATA.md','REFERENCES.md',...rights])await fs.copyFile(name,output(name));
+const offlineNotices=[licenses,...await Promise.all(rights.map(name=>fs.readFile(name,'utf8')))].join('\n\n');
+html=html.replace('</body>',()=>'<script>window.__STOCK='+JSON.stringify(stock)+';document.currentScript.remove()</script>\n<script type="module">'+js.replace(/<\/script/gi,'<\\/script')+'</script>\n<!--\n'+offlineNotices.replaceAll('--','—')+'\n-->\n</body>');
 // Switch the entry page only after all hashed code, data and both sets of
 // textures have been written. An existing local preview can keep serving.
 await fs.mkdir('dist',{recursive:true});

@@ -1,0 +1,29 @@
+name: 问题反馈
+description: 报告加载、操作、画面或性能问题
+body:
+  - type: input
+    id: location
+    attributes:
+      label: 页面入口和地点
+      description: 填写完整网址，或注明离线版、源码提交和地点名称。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 如何复现
+      description: 从打开页面开始，按发生顺序写出操作。注明预期表现和实际表现。
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 设备、浏览器和画质
+      placeholder: Windows 11，Chrome 131，标准画质
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 截图、录屏或诊断信息
+      description: 可附上截图、浏览器错误或 diagnose=1 的诊断结果。请去除个人信息。
