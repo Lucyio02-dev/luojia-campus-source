@@ -7,6 +7,7 @@ import re
 import shutil
 import stat
 import time
+from http.client import HTTPException
 from io import BytesIO
 from pathlib import Path
 from urllib.error import URLError
@@ -131,22 +132,21 @@ def verify_live(site, base, timeout):
     for name in sorted(entry_links((site / 'index.html').read_bytes())):
         urls[name] = name
     for name in ('LICENSE', 'ASSET_LICENSE.md', 'survey/luoying.bin', 'survey/atlas.bin', 'terrain/relief.bin'):
-        if (site / name).is_file():
-            urls[name] = name
+        urls[name] = name
     if (site / 'tour/index.html').is_file():
         urls['tour/'] = 'tour/index.html'
+    expected_files = {route: (site / name).read_bytes() for route, name in urls.items()}
     deadline = time.monotonic() + timeout
     while True:
         try:
-            for route, name in urls.items():
+            for route, expected in expected_files.items():
                 url = urljoin(base, route)
-                expected = (site / name).read_bytes()
                 request = Request(url, headers={'Cache-Control': 'no-cache', 'Accept-Encoding': 'identity'})
                 with urlopen(request, timeout=20) as response:
                     require(response.read(len(expected) + 1) == expected, f'Unexpected bytes at {url}')
             print(f'Verified {len(urls)} live files at {base}', flush=True)
             return
-        except (OSError, URLError, ValueError) as error:
+        except (HTTPException, OSError, URLError, ValueError) as error:
             if time.monotonic() >= deadline:
                 raise ValueError(f'Deployment did not converge at {base}: {error}') from error
             print(f'Waiting for deployment at {base}: {error}', flush=True)
