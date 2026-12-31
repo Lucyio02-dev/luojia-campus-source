@@ -1,4 +1,5 @@
 import {settle} from './settle.mjs';
+import {offlineName} from '../scripts/release-version.mjs';
 import {chromium} from 'playwright-core';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
@@ -6,7 +7,7 @@ import {readFile,stat,mkdir,writeFile} from 'node:fs/promises';
 import {unzipSync} from 'fflate';
 import {views,byKey} from '../src/views.js';
 const browser=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true,args:['--ignore-gpu-blocklist','--enable-webgl','--enable-unsafe-swiftshader','--disable-background-timer-throttling']});
-const url=process.env.TEST_URL??pathToFileURL('珞珈漫游·校园版3.0.html').href;
+const url=process.env.TEST_URL??pathToFileURL(offlineName).href;
 const prefix=process.env.PREFIX||(url.startsWith('file:')?'offline':'site'),errors=[];
 await mkdir('shots',{recursive:true});
 const checks={browser:browser.version(),source:url.startsWith('file:')?'file':'http',rows:[]};

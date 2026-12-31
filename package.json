@@ -1,6 +1,6 @@
 {
   "name": "luojia-campus-v3",
-  "version": "3.0.0",
+  "version": "3.2.0",
   "description": "武汉大学三维校园漫游",
   "scripts": {
     "test": "node tests/check.mjs",

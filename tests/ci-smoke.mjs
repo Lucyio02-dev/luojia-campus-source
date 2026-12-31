@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
+import {offlineName} from '../scripts/release-version.mjs';
 
 // CI runners render WebGL in software. Keep the original scene and CSS layout,
 // use fewer physical pixels, and leave full interaction coverage to npm test.
 const offline = !process.env.TEST_URL;
-const url = process.env.TEST_URL || pathToFileURL('珞珈漫游·校园版3.0.html').href;
+const url = process.env.TEST_URL || pathToFileURL(offlineName).href;
 const mode = offline ? 'offline-desktop' : 'site-touch';
 const viewport = offline ? {width: 1120, height: 720} : {width: 393, height: 852};
 const browser = await chromium.launch({

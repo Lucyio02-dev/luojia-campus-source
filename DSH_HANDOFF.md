@@ -6,7 +6,7 @@
 
 ## 第一次接手
 
-在本机打开 `E:\AIGC\luojia-campus-v3`。同级 `luojia` 和 `luojia-campus` 是旧工程。换机克隆 `luojia-campus-source`，在克隆目录中执行以下命令。先读 [协作约定](AGENTS.md)，保留已有改动和未跟踪资料。
+2027-01-01 更新。本机主目录为 `E:\AIGC\Luojia`，开发从 `source/` 进入，静态仓库为同级的 `deployment/`。早期工程移入 `archive/history/`，媒体和实验独立保存。换机克隆 `luojia-campus-source`，在克隆目录中执行以下命令。先读 [协作约定](AGENTS.md) 和 [版本说明](docs/versioning.md)，保留已有改动和未跟踪资料。
 
 ```powershell
 node docs/handoff.mjs
@@ -22,8 +22,8 @@ git ls-remote origin refs/heads/main
 - **站点基线**　[66c940f](https://github.com/Lucyio02-dev/luojia-campus/commit/66c940f) 移除了超限导览视频，[54accd5](https://github.com/Lucyio02-dev/luojia-campus/commit/54accd5) 使用 GitHub Pages Actions，应用画面未变。原入口 `assets/index-D8MXsX3e.js`，湖面文件 `survey/luoying.bin` 为 452,903 字节。当前版本以两仓的实时状态为准。
 - **验证边界**　Windows 清洁复建的 81 个非 HTML 运行文件与上述站点逐字节相同。首页和 `REFERENCES.md` 仅换行有差异。落英湖由 Blender 5.1.1 重导后，二进制 SHA-256 仍为 `4b8df2e26d8656f0213652733325132608d016d40e49a61087eb870833557821`。新打包流程额外携带两份授权文件，离线 HTML 摘要随之变化。
 - **首次协作验收**　[PR #1 的测试与预览包](https://github.com/Lucyio02-dev/luojia-campus-source/actions/runs/51515990644)已通过，合并提交为 `ce4bd2b`。实际下载的预览包经发布脚本筛选后，87 个文件与 Windows 独立构建逐字节一致。首次[在线预览](https://pr-1-b9a334e2daf6.luojia-campus.pages.dev/)由维护端手动将验过的文件发布至独立分支，静态提交为 `dcd5b03`，9 个在线文件核对通过。后续用已启用的在线预览工作流，审批前核对 PR 及运行号。首次预览未演练该工作流的人工审批步骤。
-- **本机证据**　`E:\AIGC\work\luojia-dsh-20261224\` 下的 `final/shots/` 有 `rebuild.json`、`interface-offline.json` 和 `interface-site.json`。Chrome 159 在离线和网站模式下均完成桌面与触屏模拟回归。预览比对在 `pr1/diff.json`，上次交付备份在 `pre-handoff/`。换机时可从源码重建或从相应 GitHub 运行页取得尚未过期的预览。
-- **本机保留**　`docs/PROJECT_STATUS_2026-12-15.md`、`docs/baselines/winter-2026-12-15/before.webp`、`docs/AI_HANDOFF_ONE_PHOTO.md` 是工作资料。冬景只完成了参考和春景对照。`E:\AIGC\work\luojia-one-photo` 是独立单图试验。不要把它们当作已上线的功能。导览 MP4 留在本机，旧 `/tour/` 跳转后要手动点「自动导览」。
+- **本机证据**　`archive/verification/dsh-20261224/final/shots/` 保存旧版的复建与回归记录。对照前确认文件对应的日期和提交。新版从源码标签和正式交付清单定位，静态发布另查部署日志。
+- **本机保留**　`assets/notes/` 留存冬景基准和两份历史工作记录。`experiments/single-photo/` 是独立试验，冬景和单图实验均未接入校园版。成片在 `media/masters/`，旧录制记录在 `media/recordings/legacy-202612/`。新脚本与运行方法见 [导览录制](docs/recording.md)。
 
 ## 本地运行与交付
 
@@ -57,7 +57,7 @@ python -X utf8 scripts/verify-release.py
 python -X utf8 scripts/rebuild.py
 ```
 
-检查 `DELIVERY-SHA256.txt` 和 `shots/rebuild.json`。新包应匹配 82 个运行文件、5 份构建文档和离线 HTML。复建使用 npm 本地缓存，缺包时对可信项目加 `--allow-network`。构建可能保留旧哈希文件，比对时使用新目录构建并从 Git 更新静态副本。运行 `python -X utf8 scripts/compare-deployment.py dist ../sites/luojia-campus` 检查缺件、内容差异、纯换行差异和额外文件。旧静态版缺少两份授权文件时可用 `--allow-unpublished-licenses` 做历史对照，新发布必须通过严格检查。
+检查 `DELIVERY-SHA256.txt` 和 `shots/rebuild.json`。新包应匹配 82 个运行文件、5 份构建文档和离线 HTML。复建使用 npm 本地缓存，缺包时对可信项目加 `--allow-network`。构建可能保留旧哈希文件，比对时使用新目录构建并从 Git 更新静态副本。运行 `python -X utf8 scripts/compare-deployment.py dist ../deployment` 检查缺件、内容差异、纯换行差异和额外文件。旧静态版缺少两份授权文件时可用 `--allow-unpublished-licenses` 做历史对照，新发布必须通过严格检查。
 
 ## 修改入口
 

@@ -1,4 +1,4 @@
-"""Verify a complete 3.0 delivery in place, without unpacking or running its contents."""
+"""Verify the current version's delivery without unpacking or running its contents."""
 import argparse
 import base64
 import hashlib
@@ -10,7 +10,11 @@ import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
 
-TITLE = '珞珈漫游·校园版3.0'
+ROOT = Path(__file__).resolve().parent.parent
+VERSION = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
+if not isinstance(VERSION, str) or not re.fullmatch(r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}', VERSION):
+    raise ValueError('Expected a numeric major.minor.patch version in package.json')
+TITLE = '珞珈漫游·校园版' + VERSION
 OFFLINE, WEB, SOURCE = (TITLE + s for s in ('.html', '-网站.zip', '-源码.zip'))
 RELEASE_INDEX = 'reports/release-index.json'
 LEGACY_REPORT = 'reports/distribution-checks.json'
@@ -49,8 +53,10 @@ def safe(name):
               and not re.fullmatch(r'(?i)(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?', part),
               f'Unsafe path {name!r}')
     check(not re.search(r'(?i)(?:^|/)(?:node_modules|dist|shots|\.git|\.campus-tmp-[^/]+)(?:/|$)'
-                        r'|luojia-campus(?:-v[12])?(?:/|$)|珞珈漫游·校园版(?!3\.0)|(?:^|[/_-])v2(?:[./_-]|$)', name),
+                        r'|luojia-campus(?:-v[12])?(?:/|$)|(?:^|[/_-])v2(?:[./_-]|$)', name),
           f'Stale or private path {name}')
+    if '珞珈漫游·校园版' in name:
+        check(name in (OFFLINE, WEB, SOURCE), f'Unexpected delivery version or path {name}')
     return name
 
 
@@ -119,7 +125,8 @@ class Entry(HTMLParser):
 
 def source_inputs(z, names):
     required = DOCS | WORKERS | {'package.json', 'package-lock.json', 'index.html', 'src/views.js',
-        'scripts/package.py', 'scripts/verify-release.py', 'scripts/build.mjs', 'tools/requirements.txt',
+        'scripts/package.py', 'scripts/verify-release.py', 'scripts/build.mjs', 'scripts/release-version.mjs',
+        'tools/requirements.txt',
         'research/admin/inscription.json', 'research/admin/REFERENCES.md', 'research/info/README.md',
         'research/ying/sources.md', 'research/ying/landmarks.md', 'tests/canopy.html'}
     if LUOYING_INPUTS & names:
@@ -135,7 +142,7 @@ def source_inputs(z, names):
     pkg, lock = (json.loads(z.read(x)) for x in ('package.json', 'package-lock.json'))
     root = lock['packages']['']
     for obj in (pkg, lock, root):
-        check(obj['name'] == 'luojia-campus-v3' and obj['version'] == '3.0.0', 'Wrong package identity')
+        check(obj['name'] == 'luojia-campus-v3' and obj['version'] == VERSION, 'Wrong package identity')
     for key in ('dependencies', 'devDependencies'):
         check(root[key] == pkg[key], f'Outdated lockfile for {key}')
     for command in pkg['scripts'].values():
@@ -280,7 +287,7 @@ def verify_reports(web, site, source, offline_sha):
     """Compare the binding to independently checked ZIP and delivery hashes."""
     reports = {n for n in site if n.startswith('reports/')}
     same({n for n in source if n.startswith('reports/')}, reports, 'Reports in both ZIPs')
-    check(RELEASE_INDEX in reports, 'Missing 3.0 report index')
+    check(RELEASE_INDEX in reports, 'Missing delivery report index')
     check(all(re.fullmatch(r'reports/[^/]+\.json', n) for n in reports), 'Unexpected report path')
     check(LEGACY_REPORT not in {n.casefold() for n in reports}, 'Obsolete 2.0 distribution report')
     for name in reports:
@@ -288,7 +295,7 @@ def verify_reports(web, site, source, offline_sha):
         if name != RELEASE_INDEX:
             json.loads(web.read(name))
     expected = {
-        'version': '3.0.0', 'purpose': 'delivery-binding', 'note': INDEX_NOTE,
+        'version': VERSION, 'purpose': 'delivery-binding', 'note': INDEX_NOTE,
         'sha256': {
             'offline': {OFFLINE: offline_sha},
             'website': {n: sha for n, sha in site.items()
@@ -368,7 +375,7 @@ def verify(directory):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('directory', type=Path, nargs='?', default=Path(__file__).resolve().parent.parent)
+    parser.add_argument('directory', type=Path, nargs='?', default=ROOT)
     try:
         verify(parser.parse_args().directory)
     except (OSError, ValueError, KeyError, zipfile.BadZipFile, RuntimeError) as exc:

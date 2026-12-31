@@ -7,7 +7,10 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-TITLE = "珞珈漫游·校园版3.0"
+VERSION = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
+if not isinstance(VERSION, str) or not re.fullmatch(r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}', VERSION):
+    raise ValueError('Expected a numeric major.minor.patch version in package.json')
+TITLE = '珞珈漫游·校园版' + VERSION
 RELEASE_INDEX = 'reports/release-index.json'
 LEGACY_REPORT = 'reports/distribution-checks.json'
 INDEX_NOTE = ('本索引仅记录本次交付的文件及其 SHA-256。各项测试可能在不同阶段或版本完成，'
@@ -63,17 +66,25 @@ def materialize(name, value, source=False):
     return data
 
 
+def write_member(archive, name, data):
+    # Pin the DOS timestamp and host attributes for repeatable cross-platform ZIP metadata.
+    member = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+    member.create_system = 3
+    member.external_attr = 0o100644 << 16
+    archive.writestr(member, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
+
+
 def bundle(name, files, source=False):
     target = ROOT / name
     temporary = target.with_suffix(".zip.tmp")
     hashes = {}
-    with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as out:
+    with zipfile.ZipFile(temporary, "w") as out:
         for key, value in sorted(files.items()):
             data = materialize(key, value, source)
-            out.writestr(key, data)
+            write_member(out, key, data)
             hashes[key] = sha(data)
         manifest = "".join(f"{digest}  {key}\n" for key, digest in hashes.items())
-        out.writestr("MANIFEST.sha256", manifest.encode("utf-8"))
+        write_member(out, "MANIFEST.sha256", manifest.encode("utf-8"))
     with zipfile.ZipFile(temporary) as verify:
         if verify.testzip() is not None:
             raise ValueError("Corrupt ZIP")
@@ -82,6 +93,7 @@ def bundle(name, files, source=False):
                 raise ValueError("Checksum mismatch " + key)
         if source:
             required = ("research/admin/inscription.json", "package-lock.json", "scripts/build.mjs",
+                        "scripts/release-version.mjs",
                         "public/survey/relief.bin", "research/gis/explore.py")
             if not all(key in verify.namelist() for key in required):
                 raise ValueError("Required build input is missing")
@@ -180,7 +192,7 @@ def release_reports(site, offline_name, offline_sha):
             site[name] = materialize(name, site[name])
             website_hashes[name] = sha(site[name])
     index = {
-        'version': '3.0.0', 'purpose': 'delivery-binding', 'note': INDEX_NOTE,
+        'version': VERSION, 'purpose': 'delivery-binding', 'note': INDEX_NOTE,
         'sha256': {
             'offline': {offline_name: offline_sha},
             'website': website_hashes,
@@ -205,4 +217,4 @@ if __name__ == "__main__":
         raise ValueError('Offline HTML changed while packaging. Retry with a stable build.')
     (ROOT / RELEASE_INDEX).write_bytes(reports[RELEASE_INDEX])
     lines = [f"{offline_sha}  {offline.name}"] + [f"{sha(p.read_bytes())}  {p.name}" for p in (web, src)]
-    (ROOT / "DELIVERY-SHA256.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (ROOT / "DELIVERY-SHA256.txt").write_bytes(("\n".join(lines) + "\n").encode("utf-8"))

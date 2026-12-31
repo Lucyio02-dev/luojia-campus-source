@@ -4,15 +4,18 @@ import {createHash} from 'node:crypto';
 import {createReadStream, existsSync, readFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {title, version} from '../scripts/release-version.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const site = resolve(root, '../sites/luojia-campus');
+const site = resolve(root, existsSync(resolve(root, '../deployment/.git'))
+  ? '../deployment' : '../sites/luojia-campus');
 const file = name => join(root, name);
 const git = (cwd, ...args) => execFileSync('git', ['--no-optional-locks', ...args], {
   cwd, encoding: 'utf8', windowsHide: true,
 }).trimEnd();
 
 console.log('源码目录', root);
+console.log('交付版本', version);
 if (existsSync(file('.git'))) {
   console.log(git(root, 'status', '--short', '--branch'));
   console.log(git(root, 'log', '-3', '--oneline', '--decorate'));
@@ -27,7 +30,6 @@ console.log('开发依赖', existsSync(file('node_modules/vite/package.json')) ?
 console.log('网站预览', existsSync(file('dist/index.html')) ? '有本地构建' : '尚无本地构建');
 
 const manifest = file('DELIVERY-SHA256.txt');
-const title = '珞珈漫游·校园版3.0';
 const names = ['.html', '-网站.zip', '-源码.zip'].map(suffix => title + suffix);
 if (!existsSync(manifest)) {
   console.log('本地缺少交付清单，跳过文件校验。新克隆通常没有交付物。');
