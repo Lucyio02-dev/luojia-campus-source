@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+import {offlineName as single} from './release-version.mjs';
 import {views} from '../src/views.js';
 import {build} from 'vite';
 import fs from 'node:fs/promises';
@@ -83,7 +84,6 @@ for(const f of await fs.readdir(stage)){
   if(f!=='index.html')await fs.cp(output(f),path.join('dist',f),{recursive:true})
 }
 await fs.rename(output('index.html'),path.join('dist','index.html'));
-const single='珞珈漫游·校园版3.0.html';
 await fs.writeFile(output(single),html);
 await fs.rename(output(single),single);
 if(path.dirname(stage)===process.cwd()&&path.basename(stage).startsWith('.campus-tmp-')){

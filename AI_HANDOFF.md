@@ -17,11 +17,13 @@ node docs/handoff.mjs
 
 | 位置 | 用途 |
 | --- | --- |
-| [公开源码仓库](https://github.com/Lucyio02-dev/luojia-campus-source) · 本机 `E:\AIGC\luojia-campus-v3` | 日常开发入口，默认分支 `main`。这里的 `public/` 是打包输入。`E:\AIGC` 是父目录，旁边的 `luojia-campus`、`luojia` 是旧工程。 |
-| [公开静态仓库](https://github.com/Lucyio02-dev/luojia-campus) · 本机 `E:\AIGC\sites\luojia-campus` | 独立发布到 [Cloudflare Pages](https://luojia-campus.pages.dev/) 和 [GitHub Pages](https://lucyio02-dev.github.io/luojia-campus/)。保留 `.nojekyll` 和 `tour/` 跳转页，不发布 MP4。两个仓库各自有 `main`，生产流程见 [自动化说明](docs/automation.md)。 |
-| [authoring/](authoring/) · 本机另有 `E:\AIGC\luojia-blender-lab` | 四份定稿的 Blender 工程随 Git 保存。相邻实验目录存放本机 Blender、参考照片、试验渲染和旧原型。换机只靠源码仓库即可构建网页。 |
+| [公开源码仓库](https://github.com/Lucyio02-dev/luojia-campus-source) · 本机 `E:\AIGC\Luojia\source` | 日常开发入口，默认分支 `main`。`public/` 是打包输入。第一、二代工程保留在工作区的 `archive/history/`。 |
+| [公开静态仓库](https://github.com/Lucyio02-dev/luojia-campus) · 工作区 `deployment/` | 独立发布到 [Cloudflare Pages](https://luojia-campus.pages.dev/) 和 [GitHub Pages](https://lucyio02-dev.github.io/luojia-campus/)。保留 `.nojekyll` 和 `tour/` 跳转页，不发布 MP4。两个仓库各自有 `main`，生产流程见 [自动化说明](docs/automation.md)。 |
+| [authoring/](authoring/) · 工作区另有 `experiments/blender-lab/` | 四份定稿的 Blender 工程随 Git 保存。实验目录存放本机 Blender、参考照片、试验渲染和旧原型。换机只靠源码仓库即可构建网页。 |
 
 ## 工作断点
+
+**2027-01-01 · 3.2.0 工程整理。** [版本与归档说明](docs/versioning.md) 记录正式交付流程。软件版本从 `package.json` 读取，网页仍显示校园版 3.0。干净构建与 `47fed4b` 的 87 个发布文件及离线 HTML 逐字节相同。Windows Chrome 159 已通过离线和网站的桌面与触屏模拟交互检查。未在实体手机上复测。成片移到本机 `media/masters/`，历史截图和录制证据在 `media/recordings/legacy-202612/`，[原生界面录制与校验工具](docs/recording.md) 已纳入源码。以下历史条目的路径及包名保留原貌。生产站仍须单独审批，先核对两仓和线上文件再判断实际发布版本。
 
 **2026-12-24 · 维护交接。** 从 [DSH_HANDOFF.md](DSH_HANDOFF.md) 接手。源码 `0c5a803` 已包含落英湖、生成工具及可编辑模型。两个仓库均已公开，静态站点 `54accd5` 已切换到 GitHub Pages Actions，Cloudflare 继续跟踪静态 main。下方日期记录保留历史背景，当前的许可、贡献和审核发布流程以仓库根目录和 [自动化说明](docs/automation.md) 为准。
 

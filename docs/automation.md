@@ -1,5 +1,7 @@
 # 珞珈漫游 CI、预览与发布
 
+正式版可从 [GitHub Releases](https://github.com/Lucyio02-dev/luojia-campus-source/releases) 下载。请先看 [版本与归档说明](versioning.md)。源码发布和生产站审批是两个独立步骤。CI 从 `package.json` 读取交付版本，核对干净构建和基准清单，再打包、测试并上传短期工件。
+
 ## 提交改动与预览
 
 向源码仓库 `main` 提交 PR 后，[Campus CI](../.github/workflows/campus-ci.yml) 测试 GitHub 生成的合并版本。它按锁文件安装依赖，构建网站与单文件 HTML，运行交付校验和落英湖、星湖几何专项检查。浏览器冒烟测试分别在桌面模式下断网打开单文件，在触屏模拟下通过 `/luojia-campus/` 打开解压的网站。测试检查 WebGL 2、地点、路线面板及运行错误。完整交互回归在有 GPU 的本机按[开发说明](../DEVELOPMENT.md)运行 `npm test`。
@@ -8,7 +10,7 @@
 
 | 下载 | 使用方法 |
 | --- | --- |
-| `campus-offline-*` | 解压后双击 `珞珈漫游·校园版3.0.html`。 |
+| `campus-offline-*` | 解压后双击带有完整版本号的 HTML。 |
 | `campus-site-*` | 解压后找到 `site.zip`，再次解压。在站点目录运行 `python -m http.server 4288`，打开 [本地预览](http://localhost:4288/)。其中 `build.json` 记录 PR 源提交、实际测试提交和网站 ZIP 的 SHA-256。 |
 | `campus-browser-results-*` | 查看桌面与触屏模拟的 JSON 结果。测试失败时也会上传已生成的报告。 |
 

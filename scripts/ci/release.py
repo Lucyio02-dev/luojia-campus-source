@@ -16,7 +16,11 @@ from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
 
 
-TITLE = '珞珈漫游·校园版3.0'
+ROOT = Path(__file__).resolve().parents[2]
+VERSION = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
+if not isinstance(VERSION, str) or not re.fullmatch(r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}', VERSION):
+    raise ValueError('Expected a numeric major.minor.patch version in package.json')
+TITLE = '珞珈漫游·校园版' + VERSION
 ASSET = re.compile(r'(?:assets/[A-Za-z0-9_-]+\.(?:js|css)|'
                    r'(?:places|props|terrain|materials|survey|(?:first|lite)/(?:materials|survey))/'
                    r'[A-Za-z0-9_-]+\.(?:bin|jpg|png|webp))')
@@ -49,9 +53,9 @@ def make_artifact(destination, head, commit):
     require(SHA.fullmatch(head) and SHA.fullmatch(commit), 'Invalid source commit')
     destination.mkdir()
     site = destination / 'site.zip'
-    shutil.copyfile(f'{TITLE}-网站.zip', site)
+    shutil.copyfile(ROOT / f'{TITLE}-网站.zip', site)
     (destination / 'build.json').write_text(json.dumps({
-        'head': head, 'commit': commit, 'site_sha256': sha256(site.read_bytes()),
+        'version': VERSION, 'head': head, 'commit': commit, 'site_sha256': sha256(site.read_bytes()),
     }, indent=2) + '\n', encoding='utf-8')
 
 

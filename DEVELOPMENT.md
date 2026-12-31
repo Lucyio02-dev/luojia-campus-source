@@ -13,6 +13,8 @@ npm run dev
 
 ## 版本管理
 
+从 3.2.0 起，交付版本取自 `package.json`，并与锁文件、测试入口、CI 和交付索引核对。正式文件名含完整的主、次、修订版本号。网页内的场景名称沿用校园版 3.0。对照 [版本与归档说明](https://github.com/Lucyio02-dev/luojia-campus-source/blob/main/docs/versioning.md) 识别 Git 标签、压缩包和实际部署的关系。需要录制时请使用 [原生界面导览工具](https://github.com/Lucyio02-dev/luojia-campus-source/blob/main/docs/recording.md)。
+
 源码仓库的 `main` 分支跟踪程序、场景输入、可复建脚本和选定验收记录。`v3.0.0` 对应更新前的源码包，`v3.0.0-spring.1` 标记春季场景快照。两次交付沿用校园版 3.0 的包名和 `package.json` 版本号。用 `git diff --stat v3.0.0 v3.0.0-spring.1` 查看差异。公开站点单独维护，源码 main 通过自动检查并由所有者批准生产任务后才会更新。维护流程见 [自动化说明](https://github.com/Lucyio02-dev/luojia-campus-source/blob/main/docs/automation.md)。
 
 源码仓库中的 `authoring/` 保存定稿的可编辑 Blender 场景。常规构建使用预生成的网页资产和仓库内的文档、许可与构建文件。当前源码 ZIP 同时包含生成脚本和四份 `.blend` 工程。此前的源码 ZIP 可能只包含生成脚本。编辑场景后导出到工作目录，再更新对应网页资产。导出时先检查 Blender 工程中的输出路径。
@@ -28,7 +30,7 @@ npm run build
 npm run preview
 ```
 
-`dist/` 用于开发预览，多次构建后会保留旧哈希脚本。对外部署推荐解压经过校验的网站 ZIP，使用其中的入口及当前引用的脚本。[本地预览](http://127.0.0.1:4288/) 固定使用 4288 端口。单文件 `珞珈漫游·校园版3.0.html` 内嵌脚本、样式、Worker 与运行素材，可双击离线体验。网站首屏的渐进贴图和网络测试以 `dist/` 为准。
+`dist/` 用于开发预览，多次构建后会保留旧哈希脚本。正式发布使用空构建目录，并在 Git 仓库内运行 `python -X utf8 tests/release-runtime.py` 复核基准。对外部署推荐解压经过校验的网站 ZIP，使用其中的入口及当前引用的脚本。[本地预览](http://127.0.0.1:4288/) 固定使用 4288 端口。单文件 `珞珈漫游·校园版3.2.0.html` 内嵌脚本、样式、Worker 与运行素材，可双击离线体验。网站首屏的渐进贴图和网络测试以 `dist/` 为准。
 
 分发前执行 `python scripts/package.py`，仅需 Python 标准库。脚本生成名称以 `-网站.zip` 和 `-源码.zip` 结尾的两个压缩包及 `DELIVERY-SHA256.txt`。各包内有独立的 `MANIFEST.sha256`。`reports/release-index.json` 记录网站入口、脚本、离线 HTML 和报告的交付哈希。不同阶段的测试适用范围见验收记录。执行 `python -X utf8 scripts/verify-release.py` 验证每一项文件，再用 `python -X utf8 scripts/rebuild.py` 在独立目录重建并比较运行文件。修改资源或验收报告后需重新打包。
 

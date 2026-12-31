@@ -1,4 +1,4 @@
-"""Rebuild a trusted 3.0 delivery using only its source ZIP and the npm cache.
+"""Rebuild a trusted delivery using only its source ZIP and the npm cache.
 
 Run with --allow-network to retry npm ci online if the cache is incomplete.
 The checksums detect transfer errors. Only run this on a trusted release,
@@ -19,7 +19,10 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = ROOT / 'shots' / 'rebuild.json'
-TITLE = '珞珈漫游·校园版3.0'
+VERSION = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
+if not isinstance(VERSION, str) or not re.fullmatch(r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}', VERSION):
+    raise ValueError('Expected a numeric major.minor.patch version in package.json')
+TITLE = '珞珈漫游·校园版' + VERSION
 OFFLINE, WEB, SOURCE = (TITLE + suffix for suffix in ('.html', '-网站.zip', '-源码.zip'))
 BUNDLE_DOCS = {'docs/screenshots/campus-overview.jpg', 'docs/screenshots/cherry-avenue.jpg',
                'docs/screenshots/luoying-lake.jpg', 'README.md', 'ACCEPTANCE.md', 'DEVELOPMENT.md', 'tools/hpc/README.md',
@@ -65,7 +68,7 @@ def check_archive(archive):
     """Validate every path and payload before writing the first member."""
     entries = archive.infolist()
     require(len(entries) <= 5000 and sum(x.file_size for x in entries) <= 1024**3,
-            'Archive exceeds the 3.0 release size limit')
+            'Archive exceeds the release size limit')
     seen = set()
     for info in entries:
         name = info.orig_filename
@@ -97,10 +100,10 @@ def check_archive(archive):
 
 def unpack(archive, folder):
     pkg = json.loads(archive.read('package.json'))
-    require(pkg.get('name') == 'luojia-campus-v3' and pkg.get('version') == '3.0.0'
+    require(pkg.get('name') == 'luojia-campus-v3' and pkg.get('version') == VERSION
             and pkg['scripts'].get('build') == 'node scripts/build.mjs'
-            and {'package-lock.json', 'scripts/build.mjs', 'index.html'} <= set(archive.namelist())
-            and OFFLINE not in archive.namelist(), 'Unexpected or incomplete 3.0 source archive')
+            and {'package-lock.json', 'scripts/build.mjs', 'scripts/release-version.mjs', 'index.html'} <= set(archive.namelist())
+            and OFFLINE not in archive.namelist(), 'Unexpected or incomplete source archive')
     for info in archive.infolist():
         target = folder / info.filename
         require(folder in target.resolve().parents, 'Extraction would escape the temporary directory')
@@ -204,7 +207,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--allow-network', action='store_true', help='Retry npm ci online on a cache miss')
     args = parser.parse_args()
-    report = {'ok': False}
+    report = {'ok': False, 'version': VERSION}
     try:
         rebuild(report, args.allow_network)
     except Failure as exc:
